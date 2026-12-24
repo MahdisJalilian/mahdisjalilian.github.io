@@ -1,0 +1,251 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    direction: rtl;
+    scroll-behavior: smooth;
+    font-family: 'Vazirmatn', 'Estedad', Tahoma, sans-serif;
+    background-color: #17191C;
+    color: #F3F0E9;
+  }
+
+  body {
+    overflow-x: hidden;
+    font-feature-settings: "ss01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Custom refined scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #141619;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #36383E;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #C5A16B;
+  }
+}
+
+/* Architectural subtle blueprint grid background */
+.arch-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(197, 161, 107, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(197, 161, 107, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.arch-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(23, 25, 28, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 25, 28, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Animated architectural line drawing accent */
+@keyframes drawLine {
+  0% {
+    stroke-dashoffset: 1200;
+    opacity: 0.25;
+  }
+  50% {
+    stroke-dashoffset: 0;
+    opacity: 0.7;
+  }
+  100% {
+    stroke-dashoffset: -1200;
+    opacity: 0.25;
+  }
+}
+
+.animate-arch-line {
+  stroke-dasharray: 1200;
+  animation: drawLine 22s ease-in-out infinite;
+}
+
+@keyframes subtleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-subtle-float {
+  animation: subtleFloat 7s ease-in-out infinite;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Clay and wireframe presentation visual filters */
+.filter-clay-model {
+  filter: grayscale(100%) brightness(1.12) contrast(0.92);
+}
+
+.filter-night-mood {
+  filter: brightness(0.72) contrast(1.12) saturate(1.1) sepia(0.08);
+}
+
+.filter-day-mood {
+  filter: brightness(1.06) contrast(1.02) saturate(1.05);
+}
+
+/* Tabular Persian numerals alignment */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pill button architectural hover */
+.btn-gold {
+  @apply inline-flex items-center justify-center gap-2.5 rounded-full bg-gold px-7 py-3 text-sm font-semibold text-charcoal transition-all duration-300 hover:bg-gold-light hover:shadow-goldGlow active:scale-[0.98];
+}
+
+.btn-outline-gold {
+  @apply inline-flex items-center justify-center gap-2.5 rounded-full border border-gold/70 bg-transparent px-6 py-2.5 text-sm font-medium text-ivory transition-all duration-300 hover:bg-gold hover:text-charcoal active:scale-[0.98];
+}
+
+.btn-outline-dark {
+  @apply inline-flex items-center justify-center gap-2.5 rounded-full border border-charcoal/40 bg-transparent px-6 py-2.5 text-sm font-medium text-charcoal transition-all duration-300 hover:border-charcoal hover:bg-charcoal hover:text-ivory active:scale-[0.98];
+}
+
+.btn-outline-light {
+  @apply inline-flex items-center justify-center gap-2.5 rounded-full border border-ivory/35 bg-transparent px-6 py-2.5 text-sm font-medium text-ivory transition-all duration-300 hover:border-gold hover:text-gold active:scale-[0.98];
+}
+
+/* Architectural Shimmer Skeleton Loaders */
+@keyframes shimmerWave {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background-size: 200% 100%;
+  animation: shimmerWave 1.6s ease-in-out infinite;
+}
+
+.skeleton-dark {
+  background-image: linear-gradient(
+    90deg,
+    #1b1e23 0%,
+    #282c33 45%,
+    #1b1e23 100%
+  );
+}
+
+.skeleton-light {
+  background-image: linear-gradient(
+    90deg,
+    #e9e4da 0%,
+    #f5f2ec 45%,
+    #e9e4da 100%
+  );
+}
+
+/* Custom thin horizontal scrollbars for clean preset strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Twinkling stars for night sky window */
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+.animate-star-twinkle {
+  animation: starTwinkle 3.2s ease-in-out infinite;
+}
+
+/* Editorial page entrance transition */
+@keyframes pageReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-page-reveal {
+  animation: pageReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Hero slide progress fill */
+@keyframes slideProgress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+.animate-slide-progress {
+  animation: slideProgress 6.5s linear forwards;
+}
+
+/* Subtle luxury architectural film grain overlay */
+.grain-overlay {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+/* Focus accessibility ring */
+:focus-visible {
+  outline: 2px solid rgba(197, 161, 107, 0.75);
+  outline-offset: 2px;
+}
+
+/* Smooth editorial gold underline hover */
+.link-gold-underline {
+  position: relative;
+}
+.link-gold-underline::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  width: 0%;
+  height: 1.5px;
+  background-color: #C5A16B;
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.link-gold-underline:hover::after {
+  width: 100%;
+}
+
+/* Refined selection & reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-arch-line,
+  .animate-subtle-float,
+  .animate-slide-progress,
+  .animate-page-reveal,
+  .skeleton-shimmer {
+    animation: none !important;
+  }
+}

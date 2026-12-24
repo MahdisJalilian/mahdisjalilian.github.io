@@ -1,0 +1,621 @@
+import { CadDrawing, ProjectItem, RenderVariation } from '../types/studio';
+
+const buildCadSet = (prefix: string): CadDrawing[] => [
+  {
+    id: `${prefix}-cad-1`,
+    title: 'پلان وضع موجود',
+    type: 'پلان وضع موجود',
+    scale: '1:50',
+    sheetCode: 'A-101',
+    description: 'برداشت دقیق دیوارهای پیرامونی، ستون‌ها، بازشوها و وضعیت اولیه پیش از مداخله معماری.',
+    variant: 'existing',
+  },
+  {
+    id: `${prefix}-cad-2`,
+    title: 'پلان پیشنهادی معماری',
+    type: 'پلان پیشنهادی',
+    scale: '1:50',
+    sheetCode: 'A-102',
+    description: 'بازآرایی پلان با تمرکز بر بهبود سیرکولاسیون، شفافیت بصری و تفکیک هوشمند فضاها.',
+    variant: 'proposed',
+  },
+  {
+    id: `${prefix}-cad-3`,
+    title: 'پلان چیدمان مبلمان',
+    type: 'چیدمان مبلمان',
+    scale: '1:50',
+    sheetCode: 'A-103',
+    description: 'جانمایی دقیق مبلمان، فرش، میز ناهارخوری و عناصر ثابت با رعایت استانداردهای ارگونومی.',
+    variant: 'furniture',
+  },
+  {
+    id: `${prefix}-cad-4`,
+    title: 'پلان نورپردازی و کلیدبندی',
+    type: 'پلان نورپردازی',
+    scale: '1:50',
+    sheetCode: 'E-201',
+    description: 'لایه‌بندی نور عمومی، هالوژن‌های دکوراتیو، لاین‌های مخفی و آویزهای تاکیدی همراه با مسیر کلید.',
+    variant: 'lighting',
+  },
+  {
+    id: `${prefix}-cad-5`,
+    title: 'پلان سقف کاذب و کد ارتفاعی',
+    type: 'پلان سقف کاذب',
+    scale: '1:50',
+    sheetCode: 'A-104',
+    description: 'طراحی ترازهای سقف، باکس‌های پرده مخفی، دریچه تاسیسات و شیارهای نوری مگنت‌تراک.',
+    variant: 'ceiling',
+  },
+  {
+    id: `${prefix}-cad-6`,
+    title: 'نقشه اندازه‌گذاری اجرایی',
+    type: 'نقشه اندازه‌گذاری اجرایی',
+    scale: '1:50',
+    sheetCode: 'A-105',
+    description: 'زنجیره کامل ابعاد داخلی، محورهای ستون‌بندی و فاصله بازشوها جهت اجرای بدون خطا.',
+    variant: 'dimensioned',
+  },
+  {
+    id: `${prefix}-cad-7`,
+    title: 'مقطع و نمای داخلی A-A',
+    type: 'مقطع و نما',
+    scale: '1:25',
+    sheetCode: 'A-301',
+    description: 'بزرگ‌نمایی ارتفاعی دیوار شاخص، شومینه سنگی، پنل‌های چوبی شیاردار و تناسبات آویز.',
+    variant: 'elevation',
+  },
+];
+
+const buildVariations = (baseImage: string): RenderVariation[] => [
+  {
+    id: 'var-a',
+    code: 'A',
+    label: 'بژ گرم',
+    labelEn: 'Warm Beige',
+    description: 'پالت اصلی با سنگ تراورتن روشن، مبلمان کرم بوکله و نور طبیعی ملایم.',
+    image: baseImage,
+    filterCss: 'brightness(1.04) saturate(0.96) sepia(0.08)',
+    lightingTemp: '3200K',
+    dominantHex: ['#EFE8DD', '#C5A16B', '#8A7B6A'],
+  },
+  {
+    id: 'var-b',
+    code: 'B',
+    label: 'طوسی معاصر',
+    labelEn: 'Contemporary Grey',
+    description: 'کاهش گرمای رنگ و تاکید بر تون‌های بتن، خاکستری ابریشمی و فلز مات.',
+    image: baseImage,
+    filterCss: 'saturate(0.32) contrast(1.06) brightness(1.02)',
+    lightingTemp: '4200K',
+    dominantHex: ['#D9DADB', '#8F9194', '#383B40'],
+  },
+  {
+    id: 'var-c',
+    code: 'C',
+    label: 'دارک لوکس',
+    labelEn: 'Dark Luxury',
+    description: 'تضاد عمیق و سینمایی با کنتراست بالا، سنگ‌های تیره و درخشش نورهای موضعی طلایی.',
+    image: baseImage,
+    filterCss: 'brightness(0.76) contrast(1.22) saturate(0.95)',
+    lightingTemp: '2700K',
+    dominantHex: ['#17191C', '#4B433B', '#C5A16B'],
+  },
+  {
+    id: 'var-d',
+    code: 'D',
+    label: 'چوب طبیعی',
+    labelEn: 'Natural Wood',
+    description: 'برجسته‌سازی بافت گرم گردو و بلوط عسلی با اتمسفر ارگانیک و صمیمی.',
+    image: baseImage,
+    filterCss: 'sepia(0.24) saturate(1.18) brightness(0.98)',
+    lightingTemp: '2900K',
+    dominantHex: ['#9D6B43', '#D4B792', '#4F3725'],
+  },
+  {
+    id: 'var-e',
+    code: 'E',
+    label: 'سفید مدرن',
+    labelEn: 'Modern White',
+    description: 'حداکثر روشنایی و شفافیت بصری الهام‌گرفته از فضاهای گالری و اسکاندیناوی.',
+    image: baseImage,
+    filterCss: 'brightness(1.14) saturate(0.62) contrast(0.96)',
+    lightingTemp: '5000K',
+    dominantHex: ['#F8F7F4', '#E2DDD5', '#9A968F'],
+  },
+];
+
+export const PROJECTS: ProjectItem[] = [
+  {
+    id: 'proj-01',
+    slug: 'tehran-penthouse-fereshteh',
+    title: 'پنت‌هاوس پانوراما فرشته',
+    subtitle: 'طراحی داخلی مدرن با چشم‌انداز شهر تهران و برج میلاد',
+    isSample: true,
+    featured: true,
+    category: 'طراحی آپارتمان مدرن',
+    domain: 'مسکونی',
+    style: 'مدرن لوکس',
+    roomType: 'نشیمن و پذیرایی',
+    location: 'تهران، فرشته',
+    areaSqm: 310,
+    year: 1404,
+    durationWeeks: 8,
+    shortDescription:
+      'هم‌نشینی سنگ مشکی مارکینا، پنل‌های گردویی شیاردار و مبل ماژولار بوکله در فضایی مشرف به افق تهران.',
+    concept:
+      'ایده اصلی بر ایجاد تعادل میان تاریکی باشکوه شب‌های شهر و گرمای آرامش‌بخش فضای داخلی متمرکز بود. دیوار شاخص با ریتم عمودی چوب گردو و اسلب سنگ مشکی، قاب‌بندی پنجره‌های سرتاسری را تقویت می‌کند.',
+    spatialOrganization:
+      'نشیمن اصلی با حداکثر بازشو رو به غرب، ناهارخوری رسمی در محور میانی و آشپزخانه نیمه‌باز با جزیره سنگی به‌صورت پیوسته سازماندهی شده‌اند تا جریان حرکت بدون مانع باشد.',
+    materialSelection:
+      'ترکیب سنگ هوند‌شده مشکی مارکینا، روکش چوب گردوی طبیعی با پرداخت مات، پارچه بوکله عاجی، برنز خش‌دار شامپاینی و کف‌سازی پارکت مهندسی بلوط دودی.',
+    lightingStrategy:
+      'آویز دوحلقه شامپاینی به‌عنوان نقطه کانونی سقف، لاین‌های نوری مخفی ۲۷۰۰ کلوین در شیار دیوار و چراغ ایستاده قوسی برای خلق حس عمق در ساعات غروب.',
+    furnitureSelection:
+      'مبلمان ماژولار منحنی با ارتفاع نشیمن کوتاه برای حفظ دید پیوسته به پنجره، میزهای جلو مبلی گرد مات و فرش پشمی بافت‌دار دست‌بافت.',
+    colorPsychology:
+      'ترکیب زغالی عمیق و عاجی گرم حس امنیت، وقار و انحصار را القا کرده و طلایی شامپاینی تعادلی لطیف و دعوت‌کننده می‌سازد.',
+    software: ['AutoCAD', '3ds Max', 'Revit', 'V-Ray'],
+    stages: ['برداشت و پلان CAD', 'مدلسازی 3ds Max', 'شیدر و نورپردازی', 'رندرینگ V-Ray', 'نقشه اجرایی'],
+    coverImage: './images/hero-living.jpg',
+    cadImages: buildCadSet('p1'),
+    wireframeImage: './images/model-split-3d.jpg',
+    clayModelImage: './images/hero-living.jpg',
+    basicMaterialImage: './images/hero-living.jpg',
+    detailedModelImage: './images/hero-living.jpg',
+    renderImages: [
+      { id: 'r1', title: 'نمای اصلی نشیمن در غروب', kind: 'رندر روز', image: './images/hero-living.jpg', camera: '35mm Tilt-Shift' },
+      { id: 'r2', title: 'اتمسفر شب و نورپردازی حلقه‌ها', kind: 'رندر شب', image: './images/hero-living.jpg', camera: '35mm Night Mood', filterCss: 'brightness(0.75) contrast(1.16) saturate(1.1)' },
+      { id: 'r3', title: 'ارتباط نشیمن و شومینه مدرن', kind: 'زاویه دوم', image: './images/project-living-modern.jpg', camera: '28mm Wide' },
+      { id: 'r4', title: 'جزئیات چوب و سنگ دیوار شاخص', kind: 'جزئیات متریال', image: './images/hero-living.jpg', camera: '50mm Macro Crop' },
+      { id: 'r5', title: 'ترکیب مبل بوکله و میزهای گرد', kind: 'جزئیات مبلمان', image: './images/project-living-modern.jpg', camera: '50mm Detail' },
+      { id: 'r6', title: 'طراحی نور مخفی عمودی', kind: 'جزئیات نورپردازی', image: './images/project-bedroom-suite.jpg', camera: '40mm Warm Light' },
+    ],
+    renderVariations: buildVariations('./images/hero-living.jpg'),
+    palette: [
+      { name: 'زغالی عمیق', role: 'پس‌زمینه و سنگ', hex: '#17191C' },
+      { name: 'عاجی گرم', role: 'مبلمان و سقف', hex: '#F3F0E9' },
+      { name: 'طلایی شامپاینی', role: 'آویز و فلز', hex: '#C5A16B' },
+      { name: 'گردو طبیعی', role: 'پنل دیواری', hex: '#63442E' },
+      { name: 'خاکستری بتنی', role: 'فرش و بافت', hex: '#A5A39D' },
+    ],
+    materialBoard: [
+      { name: 'سنگ مارکینا مشکی', category: 'سنگ', finish: 'هوند شده مات', hex: '#232426', note: 'اسلب دیوار شاخص با رگه سفید طبیعی' },
+      { name: 'چوب گردو آمریکایی', category: 'کابینت و چوب', finish: 'روغن گیاهی مات', hex: '#63442E', note: 'ترمووال عمودی با فاصله ۳ سانتی‌متر' },
+      { name: 'پارچه بوکله عاجی', category: 'پارچه و مبلمان', finish: 'ضدلک بافت‌درشت', hex: '#ECE5DA', note: 'مبل ماژولار منحنی نشیمن' },
+      { name: 'برنز شامپاینی', category: 'نورپردازی و فلز', finish: 'خش‌دار آنودایز', hex: '#C5A16B', note: 'فریم آویزهای دایره‌ای و چراغ قوسی' },
+    ],
+  },
+  {
+    id: 'proj-02',
+    slug: 'niavaran-modern-living',
+    title: 'نشیمن مینیمال نیاوران',
+    subtitle: 'بازسازی آپارتمان مدرن با شومینه سنگی و نورپردازی خطی',
+    isSample: true,
+    featured: true,
+    category: 'طراحی داخلی مسکونی',
+    domain: 'مسکونی',
+    style: 'مینیمال گرم',
+    roomType: 'نشیمن و پذیرایی',
+    location: 'تهران، نیاوران',
+    areaSqm: 220,
+    year: 1404,
+    durationWeeks: 6,
+    shortDescription:
+      'ترکیب خالص تراورتن، شومینه افقی با فریم سنگی تیره و پنجره‌های قدی مشرف به فضای سبز.',
+    concept:
+      'تمرکز بر آرامش بصری و استفاده از متریال‌های صادق و بی‌پیرایه تا فضای سبز بیرون به‌عنوان یک تابلو زنده در داخل خانه حضور یابد.',
+    spatialOrganization:
+      'حذف تیغه‌های اضافی موجب یکپارچگی نشیمن و فضای مطالعه شد و دیوار شومینه به‌عنوان محور متقارن اصلی فضا عمل می‌کند.',
+    materialSelection:
+      'تراورتن کم‌رنگ در کف، سرامیک پرسلان تیره مات در باکس شومینه، پرده لینن شفاف و میز جلو مبلی ارگانیک مشکی.',
+    lightingStrategy:
+      'نورپردازی مگنت‌تراک توکار در سقف و دو لاین نور عمودی گرم در طرفین شومینه برای کشیده‌تر نشان دادن ارتفاع فضا.',
+    furnitureSelection:
+      'کاناپه ال‌شکل با فرم هندسی تمیز و بافت گرم بوکله روی فرش ابریشم‌گون طوسی-کرم.',
+    colorPsychology:
+      'پالت کم‌تنش خنثی و سبز طبیعی بیرون، استرس روزمره را کاهش داده و حس تمرکز و تعادل ایجاد می‌کند.',
+    software: ['AutoCAD', '3ds Max', 'V-Ray'],
+    stages: ['پلان و چیدمان', 'مدلسازی حجم', 'متریال‌دهی', 'رندرینگ نهایی'],
+    coverImage: './images/project-living-modern.jpg',
+    cadImages: buildCadSet('p2'),
+    wireframeImage: './images/model-split-3d.jpg',
+    clayModelImage: './images/project-living-modern.jpg',
+    basicMaterialImage: './images/project-living-modern.jpg',
+    detailedModelImage: './images/project-living-modern.jpg',
+    renderImages: [
+      { id: 'r1', title: 'نمای روز نشیمن و فضای سبز', kind: 'رندر روز', image: './images/project-living-modern.jpg', camera: '28mm Daylight' },
+      { id: 'r2', title: 'نورپردازی شبانه شومینه', kind: 'رندر شب', image: './images/project-living-modern.jpg', camera: '28mm Warm Night', filterCss: 'brightness(0.74) contrast(1.15)' },
+      { id: 'r3', title: 'نمای مکمل با جزیره آشپزخانه', kind: 'زاویه دوم', image: './images/project-kitchen-luxury.jpg', camera: '35mm Interior' },
+      { id: 'r4', title: 'جزئیات سنگ و پارچه فرش', kind: 'جزئیات متریال', image: './images/project-living-modern.jpg', camera: '50mm Texture' },
+    ],
+    renderVariations: buildVariations('./images/project-living-modern.jpg'),
+    palette: [
+      { name: 'تراورتن روشن', role: 'کف و دیوار', hex: '#D8CFC2' },
+      { name: 'بازالت تیره', role: 'باکس شومینه', hex: '#2B2B2B' },
+      { name: 'عاجی نرم', role: 'مبلمان', hex: '#EAE3D8' },
+      { name: 'طوسی گرم', role: 'فرش و بافت', hex: '#9D9388' },
+    ],
+    materialBoard: [
+      { name: 'سنگ تراورتن حاجی‌آباد', category: 'کف', finish: 'هوند بدون براقیت', hex: '#D5C9B8', note: 'اسلب ابعاد بزرگ ۱২০×۶۰' },
+      { name: 'پرسلان آنتراسیت', category: 'سنگ', finish: 'مات بافت‌دار', hex: '#343332', note: 'پوشش دیوار شومینه و تی‌وی‌وال' },
+      { name: 'پرده لینن طبیعی', category: 'پارچه و مبلمان', finish: 'بافت سبک نیمه‌شفاف', hex: '#E9E4DC', note: 'فیلتر نرم نور جنوب' },
+      { name: 'آلومینیوم مشکی مات', category: 'نورپردازی و فلز', finish: 'آنودایز شده', hex: '#1B1C1E', note: 'فریم پنجره‌ها و مگنت‌تراک' },
+    ],
+  },
+  {
+    id: 'proj-03',
+    slug: 'fereshteh-luxury-kitchen',
+    title: 'آشپزخانه و ناهارخوری گردویی',
+    subtitle: 'طراحی آشپزخانه مدرن با جزیره اسلب مرمریت و کابینت شیاردار',
+    isSample: true,
+    featured: true,
+    category: 'طراحی آشپزخانه',
+    domain: 'مسکونی',
+    style: 'مدرن لوکس',
+    roomType: 'آشپزخانه و ناهارخوری',
+    location: 'تهران، زعفرانیه',
+    areaSqm: 68,
+    year: 1404,
+    durationWeeks: 5,
+    shortDescription:
+      'کابینت‌های تمام‌قد گردویی شیاردار در کنار لاک مات طوسی-بژ، جزیره مرمریت و کفپارکت شورون.',
+    concept:
+      'طراحی آشپزخانه‌ای که بیش از یک فضای خدماتی، به‌عنوان گالری اجتماعی خانه و محور دورهمی‌های خانوادگی عمل کند.',
+    spatialOrganization:
+      'مثلث کار ارگونومیک با تجهیزات توکار مخفی، جزیره مرکزی چندمنظوره و ارتباط بصری مستقیم با میز ناهارخوری گرد ۴ تا ۶ نفره.',
+    materialSelection:
+      'ترکیب روکش چوب گردو فینگر‌دار، ام‌دی‌اف لاک مات، سنگ مرمریت رگه‌خاکستری یکپارچه (Waterfall) و پارکت شورون بلوط.',
+    lightingStrategy:
+      'آویز خطی برنزی بالای جزیره، لوستر مجسمه‌ای روی میز غذاخوری و نور خطی مخفی بین کابینت برای نمایش رگه‌های سنگ.',
+    furnitureSelection:
+      'میز گرد چوب یکدست، صندلی‌های قوسی با نشیمن بوکله و چهارپایه‌های بار مینیمال.',
+    colorPsychology:
+      'گرمای چوب گردو و پارکت شورون اشتها و صمیمیت را برمی‌انگیزد و سنگ سفید رگه‌دار حس تمیزی و لوکس بودن را منتقل می‌کند.',
+    software: ['AutoCAD', '3ds Max', 'V-Ray'],
+    stages: ['پلان اجرایی نجاری', 'مدلسازی یونیت‌ها', 'نورپردازی و شیدر', 'رندر نهایی'],
+    coverImage: './images/project-kitchen-luxury.jpg',
+    cadImages: buildCadSet('p3'),
+    wireframeImage: './images/model-split-3d.jpg',
+    clayModelImage: './images/project-kitchen-luxury.jpg',
+    basicMaterialImage: './images/project-kitchen-luxury.jpg',
+    detailedModelImage: './images/project-kitchen-luxury.jpg',
+    renderImages: [
+      { id: 'r1', title: 'نمای اصلی آشپزخانه و جزیره', kind: 'رندر روز', image: './images/project-kitchen-luxury.jpg', camera: '32mm Editorial' },
+      { id: 'r2', title: 'اتمسفر شامگاه ناهارخوری', kind: 'رندر شب', image: './images/project-kitchen-luxury.jpg', camera: '32mm Evening', filterCss: 'brightness(0.75) sepia(0.14) contrast(1.12)' },
+      { id: 'r3', title: 'جزئیات رگه‌های سنگ و چوب', kind: 'جزئیات متریال', image: './images/project-kitchen-luxury.jpg', camera: '55mm Detail' },
+      { id: 'r4', title: 'پالت هماهنگ با اتاق خواب', kind: 'زاویه دوم', image: './images/project-bedroom-suite.jpg', camera: '35mm Palette Link' },
+    ],
+    renderVariations: buildVariations('./images/project-kitchen-luxury.jpg'),
+    palette: [
+      { name: 'گردو گرم', role: 'کابینت شیاردار', hex: '#6B4830' },
+      { name: 'گرایج مات', role: 'یونیت‌های بلند', hex: '#CEC7BC' },
+      { name: 'مرمریت رگه‌دار', role: 'جزیره و بین‌کابینتی', hex: '#E8E6E2' },
+      { name: 'برنج کهنه', role: 'آویز و شیرآلات', hex: '#A88652' },
+    ],
+    materialBoard: [
+      { name: 'چوب گردو شیاردار', category: 'کابینت و چوب', finish: 'پلی‌اورتان سوپرمات', hex: '#6B4830', note: 'درب‌های قدی بدون دستگیره' },
+      { name: 'کوارتز / مرمریت کالاکاتا', category: 'سنگ', finish: 'هوند شده مقاوم', hex: '#ECEAE5', note: 'جزیره یکپارچه فارسی‌بر شده' },
+      { name: 'پارکت شورون بلوط', category: 'کف', finish: 'روکش روغنی دودی', hex: '#6A4E36', note: 'چیدمان جناغی ۴۵ درجه' },
+      { name: 'فلز برنزی برس‌خورده', category: 'نورپردازی و فلز', finish: 'مات ضداثرانگشت', hex: '#9E7D4E', note: 'چراغ خطی و شیرآلات توکار' },
+    ],
+  },
+  {
+    id: 'proj-04',
+    slug: 'elahieh-master-suite',
+    title: 'سوئیت مستر مدالیون الهیه',
+    subtitle: 'طراحی اتاق خواب لوکس با مدالیون سنگی نورانی و چوب ریتمیک',
+    isSample: true,
+    featured: true,
+    category: 'طراحی اتاق خواب',
+    domain: 'مسکونی',
+    style: 'جاپاندی',
+    roomType: 'اتاق خواب مستر',
+    location: 'تهران، الهیه',
+    areaSqm: 54,
+    year: 1404,
+    durationWeeks: 4,
+    shortDescription:
+      'دیوار شاخص دایره‌ای با بک‌لایت سنگ مرمر، تخت پارچه‌ای کوتاه، پاتختی‌های معلق و نورپردازی آرام.',
+    concept:
+      'الهام‌گرفته از هتل‌های بوتیک معاصر و حس سکون در فضاهای جاپاندی؛ مدالیون سنگی دایره‌ای مانند ماه تابان بر روی بافت عمودی چوب می‌درخشد.',
+    spatialOrganization:
+      'تقارن کامل محور تخت‌خواب در مرکز، کمدهای توکار در دو طرف ورودی و پنجره با پرده‌های دولایه لینن برای کنترل نور صبحگاهی.',
+    materialSelection:
+      'روکش چوب بلوط روشن با خطوط ریبد، مرمر روشن دارای رگه‌های طلایی-خاکستری، پارچه کتان در تخت و فرش پشمی بافت‌دار.',
+    lightingStrategy:
+      'بک‌لایت ۲۷۰۰ کلوین پشت مدالیون، دیوارکوب‌های شیشه‌ای دوقلو با نور ملایم و نور مخفی زیر پاتختی‌های معلق.',
+    furnitureSelection:
+      'تخت پلتفرم تمام‌پارچه بدون زوایای تیز و پاتختی‌های مینیمال با کشوی مخفی.',
+    colorPsychology:
+      'هارمونی کرم، شامپاینی و چوب روشن ضربان ذهنی را آرام کرده و کیفیت خواب و استراحت را ارتقا می‌دهد.',
+    software: ['AutoCAD', '3ds Max', 'V-Ray'],
+    stages: ['پلان و کلوزت', 'مدلسازی دیوار شاخص', 'نورپردازی دیمر', 'رندرینگ'],
+    coverImage: './images/project-bedroom-suite.jpg',
+    cadImages: buildCadSet('p4'),
+    wireframeImage: './images/model-split-3d.jpg',
+    clayModelImage: './images/project-bedroom-suite.jpg',
+    basicMaterialImage: './images/project-bedroom-suite.jpg',
+    detailedModelImage: './images/project-bedroom-suite.jpg',
+    renderImages: [
+      { id: 'r1', title: 'نمای اصلی تخت و مدالیون سنگی', kind: 'رندر روز', image: './images/project-bedroom-suite.jpg', camera: '35mm Symmetric' },
+      { id: 'r2', title: 'حالت نور شب و استراحت', kind: 'رندر شب', image: './images/project-bedroom-suite.jpg', camera: '35mm Sleep Mode', filterCss: 'brightness(0.72) contrast(1.14) sepia(0.1)' },
+      { id: 'r3', title: 'جزئیات دیوارکوب و بافت چوب', kind: 'جزئیات نورپردازی', image: './images/project-bedroom-suite.jpg', camera: '85mm Detail' },
+    ],
+    renderVariations: buildVariations('./images/project-bedroom-suite.jpg'),
+    palette: [
+      { name: 'بلوط عسلی', role: 'پنل پشت تخت', hex: '#B99D7E' },
+      { name: 'کرم کتان', role: 'سرویس خواب', hex: '#DFD4C5' },
+      { name: 'گردو تیره', role: 'پاتختی معلق', hex: '#5F4632' },
+      { name: 'طلایی نرم', role: 'دیوارکوب و فریم', hex: '#C5A16B' },
+    ],
+    materialBoard: [
+      { name: 'بلوط شیاردار روشن', category: 'دیوار', finish: 'لاک شفاف مات', hex: '#B99D7E', note: 'قاب‌بندی سرتاسری پشت تخت' },
+      { name: 'مرمر شفاف با رگه طلایی', category: 'سنگ', finish: 'بک‌لایت شده', hex: '#E6DDD0', note: 'مدالیون دایره‌ای قطر ۱۸۰ سانت' },
+      { name: 'پارچه بوکله ماسه‌ای', category: 'پارچه و مبلمان', finish: 'لطیف و قابل شستشو', hex: '#C8BCAE', note: 'بدنه و تاج تخت کوتاه' },
+      { name: 'برنج مات و شیشه اُپال', category: 'نورپردازی و فلز', finish: 'نور پراکنده گرم', hex: '#D8BC8E', note: 'دیوارکوب‌های طرفین تخت' },
+    ],
+  },
+  {
+    id: 'proj-05',
+    slug: 'jordan-executive-office',
+    title: 'دفتر مدیریت و اتاق جلسه جردن',
+    subtitle: 'طراحی اداری معاصر با سقف چوبی منحنی و میز سنگ تراورتن',
+    isSample: true,
+    featured: true,
+    category: 'طراحی اداری',
+    domain: 'اداری',
+    style: 'نئومدرن',
+    roomType: 'فضای اداری و جلسه',
+    location: 'تهران، جردن',
+    areaSqm: 185,
+    year: 1403,
+    durationWeeks: 6,
+    shortDescription:
+      'سقف آکوستیک لوور چوبی با گوشه‌های نرم، کتابخانه سمپل متریال و پنجره‌های پانورامای شهری.',
+    concept:
+      'تبدیل فضای جلسات رسمی به محیطی الهام‌بخش و گرم که اعتبار برند معماری و آرامش تصمیم‌گیری‌های کلیدی را به‌هم پیوند می‌دهد.',
+    spatialOrganization:
+      'میز کنفرانس مرکزی در راستای نور طبیعی، کتابخانه دیواری با نورپردازی قفسه‌ها برای نمایش متریال‌ها و گردش ۳۶۰ درجه اطراف میز.',
+    materialSelection:
+      'میکروسمنت طوسی گرم در کف، چوب بلوط ترمو در سقف، سنگ تراورتن در میز جلسه و چرم مشکی در صندلی‌ها.',
+    lightingStrategy:
+      'کوو لایت منحنی دور سقف کاذب، لاین‌های LED زیر طبقات چوبی و نور روز فیلترشده با پرده لینن.',
+    furnitureSelection:
+      'میز سنگی یکپارچه با مدیریت کابل مخفی و صندلی‌های ارگونومیک چرمی با پایه‌های مات مشکی.',
+    colorPsychology:
+      'ترکیب چوب طبیعی و خاکستری خنثی تمرکز ذهنی را حفظ کرده و وقار حرفه‌ای فضا را تثبیت می‌کند.',
+    software: ['AutoCAD', 'Revit', '3ds Max', 'V-Ray'],
+    stages: ['تحلیل سازمانی و BIM', 'پلان آکوستیک و برق', 'مدلسازی سقف و مبلمان', 'رندرینگ'],
+    coverImage: './images/project-office-exec.jpg',
+    cadImages: buildCadSet('p5'),
+    wireframeImage: './images/model-split-3d.jpg',
+    clayModelImage: './images/project-office-exec.jpg',
+    basicMaterialImage: './images/project-office-exec.jpg',
+    detailedModelImage: './images/project-office-exec.jpg',
+    renderImages: [
+      { id: 'r1', title: 'اتاق جلسه اصلی و کتابخانه', kind: 'رندر روز', image: './images/project-office-exec.jpg', camera: '24mm Architectural' },
+      { id: 'r2', title: 'حالت جلسه عصرگاهی', kind: 'رندر شب', image: './images/project-office-exec.jpg', camera: '24mm Evening', filterCss: 'brightness(0.75) contrast(1.12)' },
+      { id: 'r3', title: 'جزئیات سقف چوبی و نور مخفی', kind: 'جزئیات نورپردازی', image: './images/project-office-exec.jpg', camera: '40mm Ceiling' },
+    ],
+    renderVariations: buildVariations('./images/project-office-exec.jpg'),
+    palette: [
+      { name: 'بلوط گرم', role: 'سقف آکوستیک', hex: '#8F6A4A' },
+      { name: 'میکروسمنت', role: 'کف‌سازی یکپارچه', hex: '#B8B1A6' },
+      { name: 'تراورتن روشن', role: 'میز کنفرانس', hex: '#D8CBB8' },
+      { name: 'مشکی مات', role: 'صندلی و فریم', hex: '#1F2124' },
+    ],
+    materialBoard: [
+      { name: 'لوور آکوستیک بلوط', category: 'دیوار', finish: 'باند فلت آکوستیک', hex: '#8F6A4A', note: 'جذب صدای محیط در جلسات' },
+      { name: 'میکروسمنت طوسی گرم', category: 'کف', finish: 'پلی‌اورتان مات ضدخش', hex: '#B8B1A6', note: 'بدون درز برای تردد اداری' },
+      { name: 'اسلب تراورتن کرم', category: 'سنگ', finish: 'رزین‌مات شده', hex: '#D8CBB8', note: 'صفحه میز کنفرانس ۱۲ نفره' },
+      { name: 'چرم طبیعی مشکی', category: 'پارچه و مبلمان', finish: 'مات با دوخت دقیق', hex: '#232528', note: 'صندلی‌های مدیریت ارگونومیک' },
+    ],
+  },
+  {
+    id: 'proj-06',
+    slug: 'lavasan-mountain-villa',
+    title: 'ویلای کوهستانی افق لواسان',
+    subtitle: 'نشیمن دابل‌هایت مشرف به استخر بی‌نهایت و کوهستان',
+    isSample: true,
+    featured: true,
+    category: 'طراحی ویلای لوکس',
+    domain: 'ویلایی',
+    style: 'مدرن لوکس',
+    roomType: 'کل فضای داخلی',
+    location: 'لواسان، تهران',
+    areaSqm: 620,
+    year: 1404,
+    durationWeeks: 10,
+    shortDescription:
+      'ارتفاع سقف ۶ متری، شومینه تراورتن تمام‌قد، پله معلق چوبی و اتصال بی‌مرز به تراس استخر.',
+    concept:
+      'ادغام معماری داخلی با طبیعت کوهستانی در ساعات گرگ‌ومیش؛ شیشه‌های تمام‌قد بدون ستون اضافی، مرز بین فضای داخل و سطح آب استخر را محو می‌کنند.',
+    spatialOrganization:
+      'وید دابل‌هایت مرکزی، پله معلق پیرامونی برای دسترسی به طبقه خواب‌ها و قرارگیری شومینه به‌عنوان ستون مجسمه‌ای فضا.',
+    materialSelection:
+      'سنگ تراورتن شیاردار ارتفاع بلند، فولاد مشکی مات، کف چوبی پله‌ها و مبلمان منحنی پارچه‌ای.',
+    lightingStrategy:
+      'نورپردازی لایه‌ای روی بافت سنگ شومینه، نور زیرپله‌های معلق و بازتاب چراغ‌های گرم در استخر بیرونی.',
+    furnitureSelection:
+      'کاناپه ماژولار سفید گرم با مقیاس متناسب با ارتفاع دابل‌هایت و میزهای کوتاه سنگی.',
+    colorPsychology:
+      'کنتراست آبی گرگ‌ومیش کوهستان با نور طلایی فضای داخلی، حس پناهگاهی امن، شکوهمند و الهام‌بخش ایجاد می‌کند.',
+    software: ['AutoCAD', 'Revit', '3ds Max', 'V-Ray'],
+    stages: ['مدلسازی BIM ویلا', 'طراحی وید و پله', 'رندرینگ داخلی و نما', 'فاز ۲ اجرایی'],
+    coverImage: './images/project-villa-lavasan.jpg',
+    cadImages: buildCadSet('p6'),
+    wireframeImage: './images/villa-transform-banner.jpg',
+    clayModelImage: './images/project-villa-lavasan.jpg',
+    basicMaterialImage: './images/project-villa-lavasan.jpg',
+    detailedModelImage: './images/project-villa-lavasan.jpg',
+    renderImages: [
+      { id: 'r1', title: 'نشیمن دابل‌هایت و استخر بی‌نهایت', kind: 'رندر شب', image: './images/project-villa-lavasan.jpg', camera: '21mm Twilight' },
+      { id: 'r2', title: 'مطالعه حجم بیرونی و وایرفریم', kind: 'زاویه دوم', image: './images/villa-transform-banner.jpg', camera: 'Exterior Wire/Render' },
+      { id: 'r3', title: 'ایزومتریک سه‌بعدی فضا', kind: 'جزئیات متریال', image: './images/model-split-3d.jpg', camera: 'Isometric Cutaway' },
+    ],
+    renderVariations: buildVariations('./images/project-villa-lavasan.jpg'),
+    palette: [
+      { name: 'تراورتن شیاردار', role: 'شومینه بلند', hex: '#C7B8A3' },
+      { name: 'آبی گرگ‌ومیش', role: 'محیط بیرونی', hex: '#283644' },
+      { name: 'فولاد زغالی', role: 'فریم پنجره‌ها', hex: '#1B1D20' },
+      { name: 'طلایی گرم', role: 'نورپردازی', hex: '#D4A86A' },
+    ],
+    materialBoard: [
+      { name: 'تراورتن هوند شیاردار', category: 'سنگ', finish: 'پلاک‌بندی عمودی', hex: '#C7B8A3', note: 'شومینه به ارتفاع ۶ متر' },
+      { name: 'کف‌چوب بلوط مهندسی', category: 'کابینت و چوب', finish: 'مقاوم در برابر رطوبت', hex: '#7D5C3E', note: 'باکس پله‌های معلق' },
+      { name: 'شیشه سکوریت لمینت', category: 'دیوار', finish: 'ترمال‌بریک مشکی', hex: '#1F242A', note: 'بدون دید مزاحم رو به کوه' },
+      { name: 'لاینر LED ضدآب', category: 'نورپردازی و فلز', finish: 'IP65 کلوین ۲۷۰۰', hex: '#E0BA7E', note: 'نورپردازی تراس و استخر' },
+    ],
+  },
+  {
+    id: 'proj-07',
+    slug: 'solis-specialty-cafe',
+    title: 'کافه بوتیک سولیس',
+    subtitle: 'طراحی رستوران و کافه مینیمال با طاق‌های گچی و کانتر تراورتن',
+    isSample: true,
+    featured: false,
+    category: 'طراحی رستوران و کافه',
+    domain: 'تجاری',
+    style: 'مدیترانه‌ای',
+    roomType: 'رستوران و کافه',
+    location: 'تهران، ونک',
+    areaSqm: 140,
+    year: 1404,
+    durationWeeks: 6,
+    shortDescription:
+      'دیوارهای لایم‌واش تراکوتا-بژ، طاق‌های منحنی، کانتر اسپرسو سنگی و نورپردازی حبابی برنزی.',
+    concept:
+      'خلق فضایی گرم و اینستاگرام‌پسند برای تجربه قهوه تخصصی؛ جایی که منحنی‌های نرم دیوار و بافت دست‌ساز گچ، صمیمیت خاصی به محیط شهری می‌بخشند.',
+    spatialOrganization:
+      'کانتر یکپارچه سنگی در مرکز برای تعامل مشتری با باریستا، نشیمن‌های نیمکتی منحنی در حاشیه و مسیر حرکت شفاف برای سفارش‌های بیرون‌بر.',
+    materialSelection:
+      'لایم‌واش آهکی گرم، سنگ تراورتن خام در بار، کف ترازو (Terrazzo) صیقلی، مخمل طوسی-قهوه‌ای و آویز برنجی.',
+    lightingStrategy:
+      'چراغ‌های کروی شیشه اُپال با بدنه برنزی که استخرهای نور طلایی روی میزها می‌سازند و نور مخفی درون طاق‌ها.',
+    furnitureSelection:
+      'نیمکت‌های بوت منحنی مخملی، میزهای دایره‌ای کوچک با پایه فلزی و درخت زیتون دکوراتیو در کنج فضا.',
+    colorPsychology:
+      'رنگ‌های خاکی، گرم و تراکوتا حس آرامش، خوش‌آمدگویی و ماندگاری طولانی‌تر مشتریان را تقویت می‌کنند.',
+    software: ['AutoCAD', '3ds Max', 'V-Ray'],
+    stages: ['پلان گردش مشتری', 'طراحی بار و تاسیسات', 'مدلسازی طاق‌ها', 'رندرینگ نهایی'],
+    coverImage: './images/project-cafe-luxury.jpg',
+    cadImages: buildCadSet('p7'),
+    wireframeImage: './images/model-split-3d.jpg',
+    clayModelImage: './images/project-cafe-luxury.jpg',
+    basicMaterialImage: './images/project-cafe-luxury.jpg',
+    detailedModelImage: './images/project-cafe-luxury.jpg',
+    renderImages: [
+      { id: 'r1', title: 'کانتر اصلی و طاق‌های کافه', kind: 'رندر روز', image: './images/project-cafe-luxury.jpg', camera: '28mm Hospitality' },
+      { id: 'r2', title: 'فضای شبانه کافه بوتیک', kind: 'رندر شب', image: './images/project-cafe-luxury.jpg', camera: '28mm Night Mood', filterCss: 'brightness(0.76) contrast(1.16) sepia(0.12)' },
+      { id: 'r3', title: 'جزئیات سنگ بار و بافت لایم‌واش', kind: 'جزئیات متریال', image: './images/project-cafe-luxury.jpg', camera: '50mm Texture' },
+    ],
+    renderVariations: buildVariations('./images/project-cafe-luxury.jpg'),
+    palette: [
+      { name: 'لایم‌واش شنی', role: 'دیوار و طاق', hex: '#D8BFA5' },
+      { name: 'تراورتن خام', role: 'کانتر بار', hex: '#C6B097' },
+      { name: 'تراکوتا ملایم', role: 'تاکید رنگی', hex: '#A9785B' },
+      { name: 'برنز گرم', role: 'آویزها', hex: '#B9925A' },
+    ],
+    materialBoard: [
+      { name: 'رنگ لایم‌واش معدنی', category: 'دیوار', finish: 'بافت ابر و باد دستی', hex: '#D8BFA5', note: 'اجرا روی طاق‌ها و دیوارها' },
+      { name: 'سنگ تراورتن یکپارچه', category: 'سنگ', finish: 'پرداخت نیمه‌مات', hex: '#C6B097', note: 'بدنه حجیم بار قهوه' },
+      { name: 'کف‌سازی ترازو', category: 'کف', finish: 'دانه ریز گرم صیقلی', hex: '#BEB3A6', note: 'مقاومت بالا در تردد تجاری' },
+      { name: 'مخمل طوسی-بژ', category: 'پارچه و مبلمان', finish: 'نرم و ضدلک تجاری', hex: '#8F7B6C', note: 'روکش نیمکت‌های منحنی' },
+    ],
+  },
+  {
+    id: 'proj-08',
+    slug: 'zaferanieh-japandi-gallery',
+    title: 'شوروم و گالری تجاری زعفرانیه',
+    subtitle: 'طراحی فضاهای تجاری با پلتفرم‌های سنگی و طاقچه‌های نورانی',
+    isSample: true,
+    featured: false,
+    category: 'طراحی فضاهای تجاری',
+    domain: 'تجاری',
+    style: 'دارک مدرن',
+    roomType: 'فروشگاه و گالری',
+    location: 'تهران، زعفرانیه',
+    areaSqm: 260,
+    year: 1403,
+    durationWeeks: 7,
+    shortDescription:
+      'نمایشگاه لوکس با پدیستال‌های سنگی تیره، طاقچه‌های قوسی بک‌لایت شده و نورپردازی نمایشگاهی دقیق.',
+    concept:
+      'خلق فضایی موزه‌ای و آرام که محصول را به قهرمان اصلی صحنه تبدیل می‌کند و ارزش درک‌شده برند را در ذهن مخاطب افزایش می‌دهد.',
+    spatialOrganization:
+      'چیدمان جزیره‌ای پدیستال‌ها برای هدایت نرم مشتری، میز پذیرش برنزی در انتهای محور دید و تفکیک اتاق VIP با نورپردازی گرم‌تر.',
+    materialSelection:
+      'میکروسمنت یکدست، پدیستال‌های سنگ بازالت تیره، دیوارهای گچی گرم و برنز آنودایز شده.',
+    lightingStrategy:
+      'ترکیب ریل‌های نقطه‌ای با شاخص نمود رنگ بالا (CRI 95+) برای نمایش واقعی رنگ محصول و نورپردازی پس‌زمینه قوس‌ها.',
+    furnitureSelection:
+      'کانتر پذیرش مجسمه‌ای، نیمکت‌های سنگی و پایه نمایش‌های اختصاصی.',
+    colorPsychology:
+      'سادگی معماری و نور تاکیدی روی اشیاء، حس احترام، انحصار و کیفیت گالری‌های بین‌المللی را القا می‌کند.',
+    software: ['AutoCAD', 'Revit', '3ds Max', 'V-Ray'],
+    stages: ['تحلیل مسیر مشتری', 'طراحی ویترین و نور', 'مدلسازی و رندر', 'نقشه اجرایی'],
+    coverImage: './images/model-split-3d.jpg',
+    cadImages: buildCadSet('p8'),
+    wireframeImage: './images/model-split-3d.jpg',
+    clayModelImage: './images/model-split-3d.jpg',
+    basicMaterialImage: './images/model-split-3d.jpg',
+    detailedModelImage: './images/model-split-3d.jpg',
+    renderImages: [
+      { id: 'r1', title: 'مدل سه‌بعدی ایزومتریک و ساختار', kind: 'زاویه دوم', image: './images/model-split-3d.jpg', camera: 'Isometric 3D' },
+      { id: 'r2', title: 'نمای مکمل فضاهای تجاری', kind: 'رندر روز', image: './images/project-office-exec.jpg', camera: '28mm Wide' },
+      { id: 'r3', title: 'فضای پذیرش و نورپردازی شب', kind: 'رندر شب', image: './images/hero-living.jpg', camera: '35mm Accent', filterCss: 'brightness(0.8) contrast(1.12)' },
+    ],
+    renderVariations: buildVariations('./images/model-split-3d.jpg'),
+    palette: [
+      { name: 'زغالی گالری', role: 'پدیستال‌ها', hex: '#1D1F23' },
+      { name: 'عاجی گچی', role: 'دیوارهای قوسی', hex: '#ECE6DC' },
+      { name: 'برنز شامپاینی', role: 'پذیرش و لاین نور', hex: '#C5A16B' },
+      { name: 'میکروسمنت گرم', role: 'کف‌سازی', hex: '#ADA69C' },
+    ],
+    materialBoard: [
+      { name: 'سنگ بازالت مشکی', category: 'سنگ', finish: 'فلیم‌مات شده', hex: '#25272B', note: 'پدیستال‌های نمایش محصول' },
+      { name: 'میکروسمنت عسلی-طوسی', category: 'کف', finish: 'بدون درز مات', hex: '#ADA69C', note: 'کف‌سازی یکپارچه کل گالری' },
+      { name: 'ورق برنز خش‌دار', category: 'نورپردازی و فلز', finish: 'پوشش نانو ضدخش', hex: '#C5A16B', note: 'پیشخوان پذیرش و جزئیات قوس' },
+      { name: 'گچ‌بری مدرن بافت‌دار', category: 'دیوار', finish: 'مات طبیعی', hex: '#ECE6DC', note: 'دیوارهای طاقچه‌دار نمایشگاهی' },
+    ],
+  },
+];
+
+export const ALL_CATEGORIES = [
+  'همه',
+  'طراحی داخلی مسکونی',
+  'طراحی آپارتمان مدرن',
+  'طراحی ویلای لوکس',
+  'طراحی آشپزخانه',
+  'طراحی اتاق خواب',
+  'طراحی فضاهای تجاری',
+  'طراحی رستوران و کافه',
+  'طراحی اداری',
+] as const;
+
+export const ALL_STYLES = [
+  'همه',
+  'مدرن لوکس',
+  'مینیمال گرم',
+  'نئومدرن',
+  'جاپاندی',
+  'اسکاندیناوی',
+  'دارک مدرن',
+  'مدیترانه‌ای',
+  'صنعتی مدرن',
+] as const;
+
+export const ALL_ROOMS = [
+  'همه',
+  'نشیمن و پذیرایی',
+  'آشپزخانه و ناهارخوری',
+  'اتاق خواب مستر',
+  'کل فضای داخلی',
+  'فضای اداری و جلسه',
+  'رستوران و کافه',
+  'فروشگاه و گالری',
+] as const;
+
+export const ALL_DOMAINS = ['همه', 'مسکونی', 'ویلایی', 'تجاری', 'اداری'] as const;
+
+export const ALL_YEARS = ['همه', '1404', '1403'] as const;
