@@ -5,28 +5,38 @@ import { PALETTE_PRESETS as DEFAULT_PALETTES } from '../data/palettes';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { sanitizeSafeImageUrl } from '../utils/security';
 
+function normalizeLocalImage(raw: string | undefined, fallback: string): string {
+  const safe = sanitizeSafeImageUrl(raw || '');
+  if (!safe) return fallback;
+  // Migrate stale local .jpg/.jpeg references (e.g. from older localStorage) to .webp
+  if (/^(\.\/|\/)?(images|my-projects)\/.+\.(jpg|jpeg)$/i.test(safe)) {
+    return safe.replace(/\.(jpg|jpeg)$/i, '.webp');
+  }
+  return safe;
+}
+
 function sanitizeContentImages(data: SiteContentData): SiteContentData {
   return {
     ...data,
     home: {
       ...data.home,
-      bannerImage: sanitizeSafeImageUrl(data.home.bannerImage) || DEFAULT_SITE_CONTENT.home.bannerImage,
-      triptych3dImage: sanitizeSafeImageUrl(data.home.triptych3dImage) || DEFAULT_SITE_CONTENT.home.triptych3dImage,
+      bannerImage: normalizeLocalImage(data.home.bannerImage, DEFAULT_SITE_CONTENT.home.bannerImage),
+      triptych3dImage: normalizeLocalImage(data.home.triptych3dImage, DEFAULT_SITE_CONTENT.home.triptych3dImage),
       heroSlides: data.home.heroSlides.map((s) => ({
         ...s,
-        image: sanitizeSafeImageUrl(s.image) || './my-projects/01-project-living-luxury/cover.webp',
+        image: normalizeLocalImage(s.image, './my-projects/01-project-living-luxury/cover.webp'),
       })),
     },
     about: {
       ...data.about,
-      studioImage: sanitizeSafeImageUrl(data.about.studioImage) || DEFAULT_SITE_CONTENT.about.studioImage,
+      studioImage: normalizeLocalImage(data.about.studioImage, DEFAULT_SITE_CONTENT.about.studioImage),
     },
     projects: data.projects.map((p) => ({
       ...p,
-      coverImage: sanitizeSafeImageUrl(p.coverImage) || './my-projects/01-project-living-luxury/cover.webp',
+      coverImage: normalizeLocalImage(p.coverImage, './my-projects/01-project-living-luxury/cover.webp'),
       renderImages: (p.renderImages ?? []).map((r) => ({
         ...r,
-        image: sanitizeSafeImageUrl(r.image) || './my-projects/01-project-living-luxury/cover.webp',
+        image: normalizeLocalImage(r.image, './my-projects/01-project-living-luxury/cover.webp'),
       })),
     })),
   };

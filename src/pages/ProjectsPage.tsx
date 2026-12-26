@@ -199,7 +199,7 @@ export const ProjectsPage: React.FC = () => {
                       <SmartImage
                         src={proj.coverImage}
                         alt={proj.title}
-                        loading="lazy"
+                        loading={index < 2 ? 'eager' : 'lazy'}
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-charcoal/65 via-transparent to-transparent" />
