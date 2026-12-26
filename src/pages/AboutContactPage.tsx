@@ -44,19 +44,19 @@ export const AboutContactPage: React.FC = () => {
             <p className="mt-5 text-sm leading-8 text-concrete sm:text-base">
               {content.about.introParagraph}
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <a
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-gold px-7 py-3 text-xs"
+                className="btn-gold w-full px-7 py-3.5 text-xs sm:w-auto sm:py-3"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>ثبت سفارش در واتساپ</span>
               </a>
               <a
                 href="#order-whatsapp"
-                className="btn-outline-gold py-3 text-xs"
+                className="btn-outline-gold w-full py-3 text-xs sm:w-auto"
               >
                 <span>مشاهده اطلاعات تماس</span>
               </a>
@@ -74,9 +74,9 @@ export const AboutContactPage: React.FC = () => {
               <img
                 src={studioImg}
                 alt={`استودیو ${content.brand.designerFullName}`}
-                className="aspect-[16/10] w-full object-cover"
+                className="aspect-[16/10] w-full object-cover object-center"
               />
-              <div className="absolute bottom-4 right-4 rounded-xl border border-gold/35 bg-[#17191C]/90 px-4 py-3 backdrop-blur-md">
+              <div className="border-t border-gold/20 bg-[#17191C] px-4 py-3 sm:absolute sm:bottom-4 sm:right-4 sm:rounded-xl sm:border sm:border-gold/35 sm:bg-[#17191C]/90 sm:backdrop-blur-md">
                 <BrandLogo size="sm" />
               </div>
             </div>
@@ -156,7 +156,7 @@ export const AboutContactPage: React.FC = () => {
           <div className="grid gap-10 lg:grid-cols-12">
             {/* WhatsApp Order Card (Replaces Order Form) */}
             <div className="lg:col-span-8">
-              <div className="relative overflow-hidden rounded-2xl border border-gold/40 bg-gradient-to-bl from-[#1C1F24] via-charcoal-soft to-[#141619] p-8 shadow-editorial sm:p-10">
+              <div className="relative overflow-hidden rounded-2xl border border-gold/40 bg-gradient-to-bl from-[#1C1F24] via-charcoal-soft to-[#141619] p-5 shadow-editorial sm:p-10">
                 <div className="arch-grid-dark pointer-events-none absolute inset-0 opacity-40" />
                 <div className="relative z-10 flex flex-col gap-7">
                   <div className="flex flex-wrap items-center gap-4">
@@ -196,17 +196,17 @@ export const AboutContactPage: React.FC = () => {
                     ))}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4 pt-1">
+                  <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                     <a
                       href={waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-gold px-8 py-4 text-sm"
+                      className="btn-gold w-full px-8 py-4 text-sm sm:w-auto"
                     >
                       <MessageCircle className="h-5 w-5" />
                       <span>ارسال پیام در واتساپ و ثبت سفارش</span>
                     </a>
-                    <div className="rounded-xl border border-charcoal-border bg-[#121418]/90 px-4 py-2.5 text-right">
+                    <div className="rounded-xl border border-charcoal-border bg-[#121418]/90 px-4 py-2.5 text-center sm:text-right">
                       <div className="text-[10px] font-medium text-concrete">شماره واتساپ</div>
                       <div dir="ltr" className="font-mono text-sm font-bold text-gold tabular-nums">
                         +{waDigits}

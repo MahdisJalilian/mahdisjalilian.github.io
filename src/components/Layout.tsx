@@ -76,9 +76,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             : 'border-b border-white/10 bg-[#17191C]/85 backdrop-blur-sm'
         }`}
       >
-        <div className="mx-auto flex h-[78px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8 lg:px-10">
+        <div className="mx-auto flex h-[70px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-8 lg:h-[78px] lg:gap-4 lg:px-10">
           <Link to="/" className="shrink-0 transition-opacity hover:opacity-90" aria-label="صفحه اصلی">
-            <BrandLogo />
+            <BrandLogo size="sm" />
           </Link>
 
           <nav className="hidden items-center gap-5 xl:gap-7 lg:flex" aria-label="منوی اصلی">
@@ -196,7 +196,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       <main
         id="main-content"
         tabIndex={-1}
-        className={isHome ? 'flex-1 outline-none animate-page-reveal' : 'flex-1 pt-[78px] outline-none animate-page-reveal'}
+        className={isHome ? 'flex-1 outline-none animate-page-reveal' : 'flex-1 pt-[70px] outline-none animate-page-reveal lg:pt-[78px]'}
       >
         {children}
       </main>
@@ -321,7 +321,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             <p>
               © {new Date().getFullYear()} {content.brand.copyrightNote}
             </p>
-            <div className="flex items-center gap-4 font-mono text-[11px] tracking-wider text-gold/80">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tracking-wider text-gold/80">
               <span>MAHDIS JALILIAN</span>
               <span>·</span>
               <span>AUTOCAD</span>

@@ -35,28 +35,38 @@ export const ProjectDetailPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-charcoal text-ivory">
-      {/* A. HERO / PROJECT INTRODUCTION */}
+      {/* A. HERO / PROJECT INTRODUCTION (Stacked on mobile, cinematic overlay on md+) */}
       <section className="relative overflow-hidden border-b border-charcoal-border">
-        <div className="relative h-[58vh] min-h-[420px] max-h-[640px] w-full overflow-hidden">
-          <img
-            src={resolveSafeImage(project.coverImage)}
-            alt={project.title}
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/55 to-charcoal/30" />
+        <div className="relative w-full bg-charcoal">
+          <div className="relative aspect-[16/10] w-full overflow-hidden md:aspect-auto md:h-[58vh] md:min-h-[420px] md:max-h-[640px]">
+            <img
+              src={resolveSafeImage(project.coverImage)}
+              alt={project.title}
+              className="h-full w-full object-cover object-center"
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-charcoal to-transparent md:inset-0 md:h-auto md:bg-gradient-to-t md:from-charcoal md:via-charcoal/55 md:to-charcoal/30" />
 
-          <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[1440px] px-5 pb-10 sm:px-8 lg:px-12">
             <Link
               to="/projects"
-              className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-charcoal/70 px-4 py-1.5 text-xs text-ivory/90 backdrop-blur-md transition hover:border-gold hover:text-gold"
+              className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-charcoal/80 px-3.5 py-1.5 text-[11px] font-medium text-ivory backdrop-blur-md transition hover:border-gold hover:text-gold md:hidden"
+            >
+              <ArrowRight className="h-3.5 w-3.5" />
+              بازگشت به نمونه‌کارها
+            </Link>
+          </div>
+
+          <div className="relative px-5 pb-8 pt-4 sm:px-8 md:absolute md:inset-x-0 md:bottom-0 md:mx-auto md:max-w-[1440px] md:pb-10 md:pt-0 lg:px-12">
+            <Link
+              to="/projects"
+              className="mb-5 hidden items-center gap-2 rounded-full border border-white/20 bg-charcoal/70 px-4 py-1.5 text-xs text-ivory/90 backdrop-blur-md transition hover:border-gold hover:text-gold md:inline-flex"
             >
               <ArrowRight className="h-3.5 w-3.5" />
               بازگشت به نمونه‌کارها
             </Link>
 
-            <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="flex flex-col gap-5 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-6">
               <div>
-                <div className="mb-2 flex flex-wrap items-center gap-2">
+                <div className="mb-2.5 flex flex-wrap items-center gap-2">
                   <span className="rounded-full bg-gold px-3 py-1 text-[11px] font-bold text-charcoal">
                     {project.category}
                   </span>
@@ -67,13 +77,16 @@ export const ProjectDetailPage: React.FC = () => {
                     طراح: {content.brand.designerFullName}
                   </span>
                 </div>
-                <h1 className="text-3xl font-black text-ivory sm:text-5xl">{project.title}</h1>
-                <p className="mt-2 text-sm text-ivory/80 sm:text-base">{project.subtitle}</p>
+                <h1 className="text-2xl font-black leading-snug text-ivory sm:text-4xl lg:text-5xl">
+                  {project.title}
+                </h1>
+                <p className="mt-2 text-xs leading-6 text-ivory/80 sm:text-base">{project.subtitle}</p>
               </div>
 
               <button
+                type="button"
                 onClick={() => setLightboxIdx(0)}
-                className="btn-outline-gold text-xs"
+                className="btn-outline-gold w-full text-xs md:w-auto"
               >
                 <Maximize2 className="h-4 w-4" />
                 مشاهده تصویر تمام‌صفحه
@@ -83,8 +96,8 @@ export const ProjectDetailPage: React.FC = () => {
         </div>
 
         {/* Metadata Bar */}
-        <div className="bg-[#141619]">
-          <div className="mx-auto grid max-w-[1440px] grid-cols-2 divide-x divide-x-reverse divide-charcoal-border px-5 sm:px-8 md:grid-cols-4 lg:px-12">
+        <div className="border-t border-charcoal-border bg-[#141619]">
+          <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-px bg-charcoal-border md:grid-cols-4 md:gap-0 md:divide-x md:divide-x-reverse md:divide-charcoal-border md:bg-transparent md:px-8 lg:px-12">
             {[
               {
                 label: 'متراژ',
@@ -106,7 +119,7 @@ export const ProjectDetailPage: React.FC = () => {
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.label} className="flex flex-col gap-1 px-4 py-5 first:pr-0">
+                <div key={item.label} className="flex flex-col gap-1 bg-[#141619] px-5 py-4 md:bg-transparent md:px-4 md:py-5 md:first:pr-0">
                   <span className="inline-flex items-center gap-1.5 text-[11px] text-concrete">
                     <Icon className="h-3.5 w-3.5 text-gold" />
                     {item.label}
@@ -156,12 +169,12 @@ export const ProjectDetailPage: React.FC = () => {
                     {img.kind}
                   </span>
                 </div>
-                <div className="flex items-center justify-between p-4">
-                  <div>
-                    <div className="text-sm font-bold text-charcoal">{img.title}</div>
-                    <div className="mt-0.5 font-mono text-[10px] text-taupe">{img.camera}</div>
+                <div className="flex items-center justify-between gap-3 p-4">
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-bold text-charcoal">{img.title}</div>
+                    <div className="mt-0.5 truncate font-mono text-[10px] text-taupe">{img.camera}</div>
                   </div>
-                  <Maximize2 className="h-4 w-4 text-gold-dark" />
+                  <Maximize2 className="h-4 w-4 shrink-0 text-gold-dark" />
                 </div>
               </button>
             ))}

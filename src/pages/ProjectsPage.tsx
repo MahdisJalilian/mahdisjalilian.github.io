@@ -113,10 +113,10 @@ export const ProjectsPage: React.FC = () => {
       </section>
 
       {/* Clean Minimal Toolbar + Slidebar Trigger */}
-      <section className="sticky top-[78px] z-30 border-b border-charcoal/10 bg-ivory/95 text-charcoal backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-8 lg:px-12">
+      <section className="sticky top-[70px] z-30 border-b border-charcoal/10 bg-ivory/95 text-charcoal backdrop-blur-md lg:top-[78px]">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-2.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-8 sm:py-3.5 lg:px-12">
           {/* Search Input */}
-          <div className="relative min-w-[200px] flex-1 max-w-md">
+          <div className="relative w-full sm:min-w-[200px] sm:flex-1 sm:max-w-md">
             <Search className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-taupe" />
             <input
               id="project-search"
@@ -129,15 +129,15 @@ export const ProjectsPage: React.FC = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center gap-2 sm:w-auto">
             {activeFilterCount > 0 && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex items-center gap-1 rounded-full border border-charcoal/20 bg-white px-3 py-2 text-xs font-medium text-charcoal hover:border-gold-dark"
+                className="inline-flex shrink-0 items-center justify-center gap-1 rounded-full border border-charcoal/20 bg-white px-3.5 py-2.5 text-xs font-medium text-charcoal hover:border-gold-dark sm:py-2"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">حذف فیلتر</span>
+                <span>حذف فیلتر</span>
               </button>
             )}
             <button
@@ -146,7 +146,7 @@ export const ProjectsPage: React.FC = () => {
               aria-expanded={sidebarOpen}
               aria-controls="projects-filter-drawer"
               onClick={() => setSidebarOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full bg-charcoal px-4 py-2 text-xs font-bold text-ivory shadow-sm transition hover:bg-gold hover:text-charcoal"
+              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-charcoal px-4 py-2.5 text-xs font-bold text-ivory shadow-sm transition hover:bg-gold hover:text-charcoal sm:flex-initial sm:py-2"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>اسلایدبار فیلترها</span>
@@ -183,7 +183,9 @@ export const ProjectsPage: React.FC = () => {
                 const colSpan =
                   pattern === 0 || pattern === 3 ? 'lg:col-span-7' : 'lg:col-span-5';
                 const aspect =
-                  pattern === 0 || pattern === 3 ? 'aspect-[16/10]' : 'aspect-[4/3.6]';
+                  pattern === 0 || pattern === 3
+                    ? 'aspect-[16/10]'
+                    : 'aspect-[16/10] lg:aspect-[4/3.6]';
 
                 return (
                   <article

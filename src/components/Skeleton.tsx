@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { resolveSafeImage } from '../utils/resolveImage';
 
 interface SkeletonBoxProps {
@@ -36,13 +36,19 @@ export const SmartImage: React.FC<SmartImageProps> = ({
   style,
   ...rest
 }) => {
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const resolved = resolveSafeImage(src, './my-projects/01-project-living-luxury/cover.webp');
 
   useEffect(() => {
-    setLoaded(false);
     setFailed(false);
+    // If browser already has the image cached, show it immediately instead of hiding behind skeleton
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setLoaded(true);
+    } else {
+      setLoaded(false);
+    }
   }, [resolved]);
 
   return (
@@ -62,6 +68,7 @@ export const SmartImage: React.FC<SmartImageProps> = ({
         </div>
       ) : (
         <img
+          ref={imgRef}
           src={resolved}
           alt={alt}
           onLoad={() => setLoaded(true)}
