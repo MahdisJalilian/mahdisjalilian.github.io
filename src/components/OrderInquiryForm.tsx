@@ -9,6 +9,14 @@ import {
   MessageCircle,
   Info,
 } from 'lucide-react';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import {
+  MAX_INQUIRY_FILES,
+  sanitizeFilename,
+  validateInquiryFile,
+  isValidPhone,
+  isValidEmail,
+} from '../utils/security';
 
 interface OrderFormData {
   fullName: string;
@@ -41,40 +49,93 @@ export const OrderInquiryForm: React.FC = () => {
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Partial<Record<keyof OrderFormData, string>>>({});
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [savedToCloud, setSavedToCloud] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
 
   const validate = (): boolean => {
     const nextErrors: Partial<Record<keyof OrderFormData, string>> = {};
-    if (!form.fullName.trim() || form.fullName.trim().length < 3) {
-      nextErrors.fullName = 'لطفاً نام و نام خانوادگی خود را وارد کنید.';
+    if (!form.fullName.trim() || form.fullName.trim().length < 2) {
+      nextErrors.fullName = 'لطفاً نام و نام خانوادگی معتبر وارد کنید (حداقل ۲ حرف).';
     }
-    if (!form.phone.trim() || !/^[0-9+\-\s()]{8,16}$/.test(form.phone.trim())) {
-      nextErrors.phone = 'لطفاً شماره تماس معتبر وارد کنید.';
+    if (!isValidPhone(form.phone)) {
+      nextErrors.phone = 'لطفاً شماره تماس معتبر (۷ تا ۱۵ رقم) وارد کنید.';
     }
-    if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+    if (!isValidEmail(form.email)) {
       nextErrors.email = 'ساختار ایمیل وارد شده معتبر نیست.';
     }
-    if (!form.area.trim() || Number(form.area) <= 0) {
-      nextErrors.area = 'متراژ تقریبی پروژه را به مترمربع وارد کنید.';
+    const areaNum = Number(form.area);
+    if (!form.area.trim() || Number.isNaN(areaNum) || areaNum <= 0 || areaNum > 100000) {
+      nextErrors.area = 'متراژ تقریبی پروژه را بین ۱ تا ۱۰۰٬۰۰۰ مترمربع وارد کنید.';
     }
     if (!form.city.trim()) {
       nextErrors.city = 'نام شهر پروژه الزامی است.';
     }
     setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+    const valid = Object.keys(nextErrors).length === 0;
+    if (!valid) {
+      requestAnimationFrame(() => errorSummaryRef.current?.focus());
+    }
+    return valid;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     if (!validate()) return;
-    // Note: Frontend-only state ready for backend API integration
+
+    if (supabase) {
+      setSubmitting(true);
+      const { error } = await supabase.from('project_inquiries').insert({
+        full_name: form.fullName.trim().slice(0, 120),
+        phone: form.phone.trim().slice(0, 24),
+        email: form.email.trim().slice(0, 180) || null,
+        project_type: form.projectType.slice(0, 120),
+        area_sqm: Number(form.area) || null,
+        city: form.city.trim().slice(0, 80),
+        service_type: form.serviceType.slice(0, 120),
+        design_style: form.designStyle.slice(0, 80),
+        budget: form.budget.slice(0, 80),
+        description: form.description.trim().slice(0, 3000) || null,
+        attachment_names: files.slice(0, MAX_INQUIRY_FILES).map((f) => sanitizeFilename(f.name)),
+      });
+      setSubmitting(false);
+      if (error) {
+        setSubmitError(`ارسال درخواست به دیتابیس با خطا مواجه شد: ${error.message}`);
+        return;
+      }
+      setSavedToCloud(true);
+    } else {
+      setSavedToCloud(false);
+    }
+
     setSubmitted(true);
   };
 
   const handleFiles = (selected: FileList | null) => {
+    setFileError(null);
     if (!selected) return;
-    const arr = Array.from(selected).slice(0, 6);
-    setFiles((prev) => [...prev, ...arr].slice(0, 6));
+    const accepted: File[] = [];
+    const rejectedMessages: string[] = [];
+
+    for (const file of Array.from(selected)) {
+      const check = validateInquiryFile(file);
+      if (check.ok) {
+        accepted.push(file);
+      } else if (check.reason) {
+        rejectedMessages.push(`${sanitizeFilename(file.name)}: ${check.reason}`);
+      }
+    }
+
+    if (rejectedMessages.length > 0) {
+      setFileError(rejectedMessages[0]);
+    }
+    if (accepted.length > 0) {
+      setFiles((prev) => [...prev, ...accepted].slice(0, MAX_INQUIRY_FILES));
+    }
   };
 
   const removeFile = (idx: number) => {
@@ -88,15 +149,16 @@ export const OrderInquiryForm: React.FC = () => {
           <CheckCircle2 className="h-8 w-8" />
         </div>
         <h3 className="text-2xl font-extrabold text-ivory">
-          اطلاعات فرم آماده ارسال شد (حالت نمایشی فرانت‌اند)
+          {savedToCloud
+            ? 'درخواست شما با موفقیت در دیتابیس ثبت شد'
+            : 'اطلاعات فرم آماده ارسال شد (حالت نمایشی فرانت‌اند)'}
         </h3>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-concrete">
-          {form.fullName} عزیز، اعتبارسنجی درخواست شما برای پروژه{' '}
+          {form.fullName} عزیز، {savedToCloud ? 'درخواست' : 'اعتبارسنجی درخواست'} شما برای پروژه{' '}
           <strong className="text-ivory">{form.projectType}</strong> در شهر{' '}
           <strong className="text-ivory">{form.city}</strong> به متراژ{' '}
-          <strong className="text-gold">{form.area} مترمربع</strong> انجام شد.
-          <br />
-          برای دریافت واقعی اطلاعات در سرور، این فرم آماده اتصال به API یا سرویس ایمیل است.
+          <strong className="text-gold">{form.area} مترمربع</strong>{' '}
+          {savedToCloud ? 'در پایگاه داده Supabase ثبت شد و به‌زودی بررسی می‌شود.' : 'انجام شد.'}
         </p>
 
         {files.length > 0 && (
@@ -139,24 +201,62 @@ export const OrderInquiryForm: React.FC = () => {
       noValidate
       className="space-y-6 rounded-xl border border-charcoal-border bg-charcoal-soft/75 p-6 shadow-editorial sm:p-8 lg:p-10"
     >
-      {/* Clear notice that backend is not yet connected */}
-      <div className="flex items-start gap-2.5 rounded-lg border border-gold/30 bg-gold/10 px-4 py-3 text-xs leading-6 text-ivory/90">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-        <span>
-          این فرم به‌صورت کامل در سمت کاربر (Frontend) با اعتبارسنجی واقعی و انتخاب فایل پیاده‌سازی
-          شده و آماده اتصال به بک‌اند (REST API / Supabase / EmailJS) است. اطلاعات به‌صورت واقعی
-          به سروری ارسال نمی‌شوند.
-        </span>
-      </div>
+      {!isSupabaseConfigured ? (
+        <div className="flex items-start gap-2.5 rounded-lg border border-gold/30 bg-gold/10 px-4 py-3 text-xs leading-6 text-ivory/90">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+          <span>
+            کلاینت <strong>Supabase</strong> آماده اتصال است؛ با تنظیم{' '}
+            <code className="text-gold">VITE_SUPABASE_URL</code> و{' '}
+            <code className="text-gold">VITE_SUPABASE_ANON_KEY</code> در فایل <code>.env</code>{' '}
+            (یا Secrets گیت‌هاب)، تمام درخواست‌ها مستقیماً در دیتابیس ذخیره می‌شوند.
+          </span>
+        </div>
+      ) : null}
+
+      {submitError && (
+        <div role="alert" className="flex items-start gap-2.5 rounded-lg border border-red-500/45 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{submitError}</span>
+        </div>
+      )}
+
+      {/* Focusable Accessible Error Summary (WCAG 2.2 AA) */}
+      {Object.keys(errors).length > 0 && (
+        <div
+          ref={errorSummaryRef}
+          tabIndex={-1}
+          role="alert"
+          aria-labelledby="inquiry-error-summary-title"
+          className="rounded-lg border border-red-500/50 bg-red-500/10 px-4 py-3 text-xs text-red-200 outline-none focus:ring-2 focus:ring-red-400"
+        >
+          <p id="inquiry-error-summary-title" className="font-bold">
+            لطفاً موارد زیر را پیش از ارسال بررسی کنید:
+          </p>
+          <ul className="mt-1.5 list-disc space-y-1 pr-5">
+            {Object.entries(errors).map(([field, msg]) => (
+              <li key={field}>
+                <a href={`#inquiry-${field}`} className="underline underline-offset-2 hover:text-white">
+                  {msg}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="grid gap-5 sm:grid-cols-2">
         {/* Name */}
         <div>
-          <label className="mb-2 block text-xs font-semibold text-ivory/90">
+          <label htmlFor="inquiry-fullName" className="mb-2 block text-xs font-semibold text-ivory/90">
             نام و نام خانوادگی <span className="text-gold">*</span>
           </label>
           <input
+            id="inquiry-fullName"
             type="text"
+            maxLength={120}
+            autoComplete="name"
+            aria-invalid={Boolean(errors.fullName)}
+            aria-describedby={errors.fullName ? 'inquiry-fullName-err' : undefined}
             value={form.fullName}
             onChange={(e) => setForm({ ...form, fullName: e.target.value })}
             placeholder="مثلاً: آرش رضایی"
@@ -165,20 +265,25 @@ export const OrderInquiryForm: React.FC = () => {
             }`}
           />
           {errors.fullName && (
-            <p className="mt-1.5 flex items-center gap-1 text-xs text-red-400">
-              <AlertCircle className="h-3.5 w-3.5" /> {errors.fullName}
+            <p id="inquiry-fullName-err" role="alert" className="mt-1.5 flex items-center gap-1 text-xs text-red-400">
+              <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" /> {errors.fullName}
             </p>
           )}
         </div>
 
         {/* Phone */}
         <div>
-          <label className="mb-2 block text-xs font-semibold text-ivory/90">
+          <label htmlFor="inquiry-phone" className="mb-2 block text-xs font-semibold text-ivory/90">
             شماره تماس <span className="text-gold">*</span>
           </label>
           <input
+            id="inquiry-phone"
             type="tel"
             dir="ltr"
+            maxLength={24}
+            autoComplete="tel"
+            aria-invalid={Boolean(errors.phone)}
+            aria-describedby={errors.phone ? 'inquiry-phone-err' : undefined}
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
             placeholder="0912 000 0000"
@@ -187,8 +292,8 @@ export const OrderInquiryForm: React.FC = () => {
             }`}
           />
           {errors.phone && (
-            <p className="mt-1.5 flex items-center gap-1 text-xs text-red-400">
-              <AlertCircle className="h-3.5 w-3.5" /> {errors.phone}
+            <p id="inquiry-phone-err" role="alert" className="mt-1.5 flex items-center gap-1 text-xs text-red-400">
+              <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" /> {errors.phone}
             </p>
           )}
         </div>
@@ -368,17 +473,24 @@ export const OrderInquiryForm: React.FC = () => {
             برای انتخاب فایل کلیک کنید یا فایل‌ها را اینجا رها کنید
           </p>
           <p className="mt-1 text-xs text-concrete">
-            فرمت‌های پیشنهادی: DWG, DXF, PDF, JPG, PNG (حداکثر ۶ فایل)
+            فرمت‌های مجاز: DWG, DXF, PDF, JPG, PNG, WebP (حداکثر ۶ فایل، هرکدام تا ۱۰ مگابایت)
           </p>
           <input
             ref={fileInputRef}
             type="file"
             multiple
-            accept=".dwg,.dxf,.pdf,.jpg,.jpeg,.png,.webp,.zip"
+            accept=".dwg,.dxf,.pdf,.jpg,.jpeg,.png,.webp"
             className="hidden"
             onChange={(e) => handleFiles(e.target.files)}
           />
         </div>
+
+        {fileError && (
+          <p role="alert" className="mt-2 flex items-center gap-1.5 text-xs text-red-400">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{fileError}</span>
+          </p>
+        )}
 
         {files.length > 0 && (
           <div className="mt-3 space-y-2">
@@ -410,9 +522,9 @@ export const OrderInquiryForm: React.FC = () => {
 
       {/* Actions */}
       <div className="flex flex-wrap items-center gap-3 pt-2">
-        <button type="submit" className="btn-gold px-8 py-3.5">
+        <button type="submit" disabled={submitting} className="btn-gold px-8 py-3.5 disabled:opacity-60">
           <Send className="h-4 w-4" />
-          <span>ثبت درخواست مشاوره و برآورد هزینه</span>
+          <span>{submitting ? 'در حال ثبت درخواست...' : 'ثبت درخواست مشاوره و برآورد هزینه'}</span>
         </button>
         <a
           href="https://wa.me/989000000000"

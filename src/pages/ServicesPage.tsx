@@ -139,7 +139,7 @@ export const ServicesPage: React.FC = () => {
                   </div>
 
                   <div className="mt-auto pt-5">
-                    <Link to="/contact" className="btn-outline-dark w-full text-xs">
+                    <Link to="/about-contact" className="btn-outline-dark w-full text-xs">
                       <span>درخواست برآورد هزینه این خدمت</span>
                       <ArrowLeft className="h-3.5 w-3.5" />
                     </Link>
@@ -181,7 +181,7 @@ export const ServicesPage: React.FC = () => {
             ))}
           </div>
           <div className="mt-10 text-center">
-            <Link to="/contact" className="btn-gold px-8 py-3.5">
+            <Link to="/about-contact" className="btn-gold px-8 py-3.5">
               <span>شروع مشاوره رایگان و برآورد هزینه</span>
               <ArrowLeft className="h-4 w-4" />
             </Link>

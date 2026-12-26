@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { ProjectItem, PalettePreset } from '../types/studio';
 import { PROJECTS as DEFAULT_PROJECTS } from '../data/projects';
 import { PALETTE_PRESETS as DEFAULT_PALETTES } from '../data/palettes';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 export interface HeroSlide {
   id: string;
@@ -106,7 +107,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     toolsLabel: 'ابزارهای تخصصی ما:',
     toolsBannerCaption1: 'از نقشه تا رندر نهایی',
     toolsBannerCaption2: 'توسط استودیو مهدیس جلیلیان',
-    bannerImage: './images/villa-transform-banner.jpg',
+    bannerImage: './images/villa-transform-banner.webp',
     featuredEyebrow: 'PORTFOLIO · MAHDIS JALILIAN',
     featuredTitle: 'پروژه‌های منتخب مهدیس جلیلیان',
     featuredDescription:
@@ -116,7 +117,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     triptychContactDesc: 'برای مشاوره مستقیم با طراح و برآورد هزینه با استودیو مهدیس جلیلیان در تماس باشید.',
     triptych3dTitle: 'تجربه طراحی سه‌بعدی و واقع‌گرایانه',
     triptych3dDesc: 'مشاهده دقیق متریال‌ها، نور روز و شب و مدل سه‌بعدی پیش از اجرا.',
-    triptych3dImage: './images/model-split-3d.jpg',
+    triptych3dImage: './images/model-split-3d.webp',
     triptychPaletteTitle: 'رندرهای جایگزین رنگ و متریال',
     triptychPaletteDesc: 'انتخاب و مقایسه زنده سبک‌های واقعی برای پروژه شما',
     finalCtaTitle: 'فضای خود را به استودیو مهدیس جلیلیان بسپارید',
@@ -126,33 +127,33 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     heroSlides: [
       {
         id: '01',
-        image: './images/hero-living-night.jpg',
-        projectSlug: 'tehran-penthouse-fereshteh',
-        tag: 'مهدیس جلیلیان · پنت‌هاوس فرشته (نورپردازی شب با ماه)',
+        image: './images/hero-living-night.webp',
+        projectSlug: 'modern-panorama-penthouse',
+        tag: 'مهدیس جلیلیان · پنت‌هاوس مدرن (نورپردازی شب با ماه)',
       },
       {
         id: '02',
-        image: './images/hero-living.jpg',
-        projectSlug: 'tehran-penthouse-fereshteh',
-        tag: 'مهدیس جلیلیان · پنت‌هاوس فرشته (غروب ۳۱۰ م²)',
+        image: './my-projects/01-project-living-luxury/cover.webp',
+        projectSlug: 'modern-panorama-penthouse',
+        tag: 'مهدیس جلیلیان · پنت‌هاوس مدرن (۱۴۰۵)',
       },
       {
         id: '03',
-        image: './images/project-villa-lavasan.jpg',
-        projectSlug: 'lavasan-mountain-villa',
-        tag: 'مهدیس جلیلیان · ویلای کوهستانی لواسان',
+        image: './my-projects/06-project-luxury-villa/cover.webp',
+        projectSlug: 'horizon-mountain-villa',
+        tag: 'مهدیس جلیلیان · ویلای کوهستانی افق (۱۴۰۴)',
       },
       {
         id: '04',
-        image: './images/project-kitchen-luxury.jpg',
-        projectSlug: 'fereshteh-luxury-kitchen',
-        tag: 'مهدیس جلیلیان · آشپزخانه مدرن زعفرانیه',
+        image: './my-projects/03-project-luxury-kitchen/cover.webp',
+        projectSlug: 'walnut-luxury-kitchen',
+        tag: 'مهدیس جلیلیان · آشپزخانه مدرن گردویی (۱۴۰۳)',
       },
       {
         id: '05',
-        image: './images/project-bedroom-suite.jpg',
-        projectSlug: 'elahieh-master-suite',
-        tag: 'مهدیس جلیلیان · سوئیت مستر الهیه',
+        image: './my-projects/04-project-master-suite/cover.webp',
+        projectSlug: 'medallion-master-suite',
+        tag: 'مهدیس جلیلیان · سوئیت مستر مدالیون (۱۴۰۲)',
       },
     ],
   },
@@ -162,13 +163,13 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     titleHighlight: 'مهدیس جلیلیان',
     introParagraph:
       'استودیو معماری داخلی مهدیس جلیلیان با تمرکز بر زیبایی‌شناسی معاصر، نقشه‌کشی دقیق اجرایی و تصویرسازی واقع‌گرایانه فعالیت می‌کند. هدف طراح در تمام پروژه‌ها، خلق فضاهایی آرامش‌بخش، کارآمد، منطبق با سبک زندگی کارفرما و کاملاً قابل اجرا در کارگاه است.',
-    studioImage: './images/project-office-exec.jpg',
+    studioImage: './images/project-office-exec.webp',
   },
   projects: DEFAULT_PROJECTS,
   palettes: DEFAULT_PALETTES,
 };
 
-const STORAGE_KEY = 'mahdis_jalilian_studio_cms_v1';
+const STORAGE_KEY = 'mahdis_jalilian_studio_cms_v3';
 
 interface SiteContentContextValue {
   content: SiteContentData;
@@ -176,6 +177,8 @@ interface SiteContentContextValue {
   resetContent: () => void;
   exportJson: () => void;
   importJson: (raw: string) => boolean;
+  syncToCloud: () => Promise<{ ok: boolean; message: string }>;
+  isCloudConnected: boolean;
   lastSavedAt: string | null;
 }
 
@@ -205,6 +208,47 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
   });
 
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+
+  // Pull latest published content from Supabase on initial load (when configured)
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+    supabase
+      .from('studio_content')
+      .select('data')
+      .eq('id', 'main')
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active || error || !data?.data) return;
+        const remote = data.data as Partial<SiteContentData>;
+        setContent((prev) => ({
+          ...prev,
+          ...remote,
+          brand: { ...prev.brand, ...(remote.brand ?? {}) },
+          theme: { ...prev.theme, ...(remote.theme ?? {}) },
+          home: { ...prev.home, ...(remote.home ?? {}) },
+          about: { ...prev.about, ...(remote.about ?? {}) },
+          projects: Array.isArray(remote.projects) && remote.projects.length > 0 ? remote.projects : prev.projects,
+          palettes: Array.isArray(remote.palettes) && remote.palettes.length > 0 ? remote.palettes : prev.palettes,
+        }));
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const syncToCloud = async (): Promise<{ ok: boolean; message: string }> => {
+    if (!supabase) {
+      return { ok: false, message: 'متغیرهای محیطی Supabase هنوز تنظیم نشده‌اند.' };
+    }
+    const { error } = await supabase
+      .from('studio_content')
+      .upsert({ id: 'main', data: content, updated_at: new Date().toISOString() });
+    if (error) {
+      return { ok: false, message: `خطا در ذخیره ابری: ${error.message}` };
+    }
+    return { ok: true, message: 'تغییرات با موفقیت در Supabase ذخیره و منتشر شد.' };
+  };
 
   useEffect(() => {
     try {
@@ -265,7 +309,16 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   return (
     <SiteContentContext.Provider
-      value={{ content, updateContent, resetContent, exportJson, importJson, lastSavedAt }}
+      value={{
+        content,
+        updateContent,
+        resetContent,
+        exportJson,
+        importJson,
+        syncToCloud,
+        isCloudConnected: isSupabaseConfigured,
+        lastSavedAt,
+      }}
     >
       {children}
     </SiteContentContext.Provider>

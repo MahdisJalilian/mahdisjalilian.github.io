@@ -19,7 +19,7 @@ export const SOFTWARE_TOOLS: SoftwareTool[] = [
     tagline: 'دقت میلی‌متری در پلان، مقاطع و جزئیات اجرایی',
     description:
       'اتوکد پایه فنی تمام پروژه‌های ماست. از ترسیم برداشت وضع موجود و پلان‌های پیشنهادی چیدمان تا شیت‌های تخصصی سقف کاذب، نورپردازی، تاسیسات و جزئیات نجاری با استاندارد لایه‌بندی حرفه‌ای.',
-    outputImage: './images/cad-floorplan.jpg',
+    outputImage: './images/cad-floorplan.webp',
     outputLabel: 'نمونه شیت پلان و ابعاد اجرایی',
     strengths: [
       'لایه‌بندی استاندارد و قابل ویرایش برای پیمانکاران',
@@ -37,7 +37,7 @@ export const SOFTWARE_TOOLS: SoftwareTool[] = [
     tagline: 'جان‌بخشی به خطوط دوبعدی با جزئیات واقعی مبلمان و فرم',
     description:
       'در محیط 3ds Max تمام احجام معماری، پنل‌های چوبی شیاردار، سنگ‌های بوک‌مچ، مبلمان معاصر، پرده‌ها و اکسسوری‌های دکوراتیو با هندسه دقیق مدلسازی می‌شوند تا درک کامل فضا پیش از اجرا فراهم شود.',
-    outputImage: './images/model-split-3d.jpg',
+    outputImage: './images/model-split-3d.webp',
     outputLabel: 'نمونه تبدیل وایرفریم به مدل سه‌بعدی',
     strengths: [
       'مدلسازی پیشرفته فرم‌های منحنی و جزئیات داخلی',
@@ -55,7 +55,7 @@ export const SOFTWARE_TOOLS: SoftwareTool[] = [
     tagline: 'هماهنگی هوشمند بین پلان، نما، مقطع و متره و برآورد',
     description:
       'رویت امکان مدیریت یکپارچه پروژه‌های بزرگ مسکونی، ویلایی و اداری را در بستر BIM فراهم می‌کند؛ به‌طوری که هر تغییر در پلان به‌صورت آنی در مقاطع، نماها و جداول متراژ به‌روزرسانی می‌شود.',
-    outputImage: './images/villa-transform-banner.jpg',
+    outputImage: './images/villa-transform-banner.webp',
     outputLabel: 'نمونه هماهنگی ساختار BIM و تصویرسازی حجمی',
     strengths: [
       'هماهنگی همزمان پلان، مقطع و نمایش سه‌بعدی',
@@ -73,7 +73,7 @@ export const SOFTWARE_TOOLS: SoftwareTool[] = [
     tagline: 'خلق تصاویر سینمایی با فیزیک واقعی نور و متریال',
     description:
       'موتور رندر V-Ray پل نهایی بین طراحی و واقعیت است. با شبیه‌سازی بازتاب واقعی سنگ، گرمای چوب طبیعی، بافت پارچه بوکله و رفتار فیزیکی نور روز و شب، تصاویری شفاف و قانع‌کننده برای تصمیم‌گیری نهایی تولید می‌کنیم.',
-    outputImage: './images/hero-living.jpg',
+    outputImage: './images/hero-living.webp',
     outputLabel: 'نمونه رندر نهایی با نورپردازی دراماتیک غروب',
     strengths: [
       'نورپردازی فیزیکی دقیق در سناریوهای روز و شب',

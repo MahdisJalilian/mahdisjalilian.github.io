@@ -6,20 +6,17 @@ import {
   ChevronLeft,
   ChevronUp,
   ChevronDown,
-  Palette,
-  Box,
   PhoneCall,
   Sparkles,
   CheckCircle2,
   ArrowUpLeft,
-  Ruler,
-  Layers,
+  Palette,
+  Box,
   SunMoon,
+  Compass,
 } from 'lucide-react';
 import { SOFTWARE_TOOLS } from '../data/software';
 import { SoftwareBadgeIcon } from '../components/SoftwareLogos';
-import { ColorPaletteCustomizer } from '../components/ColorPaletteCustomizer';
-import { TransformationTimeline } from '../components/TransformationTimeline';
 import { SmartImage } from '../components/Skeleton';
 import { useSiteContent } from '../context/SiteContentContext';
 import { assetUrl } from '../utils/assetUrl';
@@ -106,7 +103,7 @@ export const HomePage: React.FC = () => {
                 <span>{content.home.heroPrimaryCta}</span>
                 <ArrowLeft className="h-4 w-4" />
               </Link>
-              <Link to="/contact" className="btn-outline-gold py-3.5">
+              <Link to="/about-contact" className="btn-outline-gold py-3.5">
                 <span>{content.home.heroSecondaryCta}</span>
               </Link>
             </div>
@@ -177,7 +174,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 02 — SOFTWARE & WIREFRAME TRANSITION STRIP */}
+      {/* 02 — SOFTWARE STRIP */}
       <section className="relative border-y border-charcoal-border bg-[#141619]">
         <div className="mx-auto grid max-w-[1440px] items-center gap-4 px-5 py-5 sm:px-8 lg:grid-cols-12 lg:gap-6 lg:px-12 lg:py-0">
           <div className="flex flex-wrap items-center justify-between gap-5 py-2 lg:col-span-5 lg:justify-start lg:gap-7">
@@ -202,10 +199,10 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="lg:col-span-5">
-            <Link to="/3d-modeling" className="group relative block h-24 overflow-hidden sm:h-28">
+            <Link to="/projects" className="group relative block h-24 overflow-hidden sm:h-28">
               <img
                 src={resolveImg(content.home.bannerImage)}
-                alt="تبدیل نقشه و وایرفریم به رندر نهایی"
+                alt="طراحی داخلی و رندرینگ معماری"
                 className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
               />
               <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#141619] to-transparent" />
@@ -215,10 +212,10 @@ export const HomePage: React.FC = () => {
 
           <div className="pb-2 text-right lg:col-span-2 lg:pb-0">
             <Link
-              to="/3d-modeling"
+              to="/projects"
               className="group inline-flex flex-col text-sm font-semibold leading-6 text-ivory transition hover:text-gold"
             >
-              <span>{content.home.toolsBannerCaption1}</span>
+              <span>طراحی و تصویرسازی</span>
               <span className="text-xs font-normal text-concrete group-hover:text-gold-light">
                 {content.home.toolsBannerCaption2}
               </span>
@@ -306,106 +303,73 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 04 — BOTTOM TRIPTYCH FEATURE STRIP */}
+      {/* 04 — CLEAN TWO-PANEL STUDIO FEATURE STRIP */}
       <section className="border-t border-charcoal-border bg-charcoal">
         <div className="mx-auto grid max-w-[1440px] lg:grid-cols-12">
-          <div className="relative flex flex-col justify-center overflow-hidden border-b border-charcoal-border bg-[#17191C] px-7 py-12 lg:col-span-3 lg:border-b-0 lg:border-l">
+          <div className="relative flex flex-col justify-center overflow-hidden border-b border-charcoal-border bg-[#17191C] px-7 py-12 lg:col-span-5 lg:border-b-0 lg:border-l lg:px-12">
             <PhoneCall className="mb-3 h-5 w-5 text-gold" />
-            <h3 className="text-xl font-extrabold text-ivory">{content.home.triptychContactTitle}</h3>
-            <p className="mt-2 text-xs leading-6 text-concrete">{content.home.triptychContactDesc}</p>
-            <div className="mt-6">
-              <Link to="/contact" className="btn-outline-light text-xs">
-                <span>تماس با ما</span>
+            <h3 className="text-2xl font-extrabold text-ivory">{content.home.triptychContactTitle}</h3>
+            <p className="mt-2.5 max-w-md text-sm leading-7 text-concrete">
+              {content.home.triptychContactDesc}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/about-contact" className="btn-gold text-xs">
+                <span>درباره ما و ثبت سفارش</span>
                 <ArrowLeft className="h-3.5 w-3.5" />
+              </Link>
+              <Link to="/services" className="btn-outline-light text-xs">
+                <span>مشاهده خدمات</span>
               </Link>
             </div>
           </div>
 
-          <div className="relative grid items-center overflow-hidden border-b border-charcoal-border bg-[#1D1F23] sm:grid-cols-2 lg:col-span-5 lg:border-b-0 lg:border-l">
-            <div className="px-7 py-10">
-              <div className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-gold">
-                <Box className="h-3.5 w-3.5" />
-                تصویرسازی سه‌بعدی
+          <div className="relative grid items-center overflow-hidden bg-ivory-warm text-charcoal sm:grid-cols-2 lg:col-span-7">
+            <div className="px-7 py-10 lg:px-10">
+              <div className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-gold-dark">
+                <Compass className="h-3.5 w-3.5" />
+                استودیو {content.brand.designerFullName}
               </div>
-              <h3 className="text-lg font-extrabold leading-snug text-ivory sm:text-xl">
-                {content.home.triptych3dTitle}
+              <h3 className="text-xl font-black leading-snug text-charcoal sm:text-2xl">
+                طراحی داخلی مدرن با امضای اختصاصی
               </h3>
-              <p className="mt-2 text-xs leading-6 text-concrete">{content.home.triptych3dDesc}</p>
+              <p className="mt-2.5 text-xs leading-6 text-charcoal/75 sm:text-sm">
+                ترکیب خلاقیت معماری، انتخاب دقیق متریال، نورپردازی لایه‌ای و تصویرسازی واقع‌گرایانه
+                برای فضاهای مسکونی، ویلایی و تجاری.
+              </p>
               <div className="mt-5">
-                <Link to="/3d-modeling" className="btn-outline-light text-xs">
-                  <span>مشاهده دمو</span>
+                <Link to="/software" className="btn-outline-dark text-xs">
+                  <span>آشنایی با ابزارها و تخصص‌ها</span>
                   <ArrowLeft className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
-            <div className="relative h-56 overflow-hidden sm:h-full">
+            <div className="relative h-60 overflow-hidden sm:h-full">
               <img
-                src={resolveImg(content.home.triptych3dImage)}
-                alt="مدل سه‌بعدی و وایرفریم"
+                src={assetUrl('my-projects/04-project-master-suite/cover.webp')}
+                alt="نمونه طراحی داخلی استودیو مهدیس جلیلیان"
                 className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
               />
-              <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#1D1F23] to-transparent" />
             </div>
-          </div>
-
-          <div className="relative flex items-center justify-between gap-4 overflow-hidden bg-ivory-warm px-7 py-10 text-charcoal lg:col-span-4">
-            <div className="z-10">
-              <div className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-gold-dark">
-                <Palette className="h-3.5 w-3.5" />
-                رندرهای واقعی متریال
-              </div>
-              <h3 className="text-lg font-extrabold leading-snug text-charcoal sm:text-xl">
-                {content.home.triptychPaletteTitle}
-              </h3>
-              <p className="mt-1.5 text-xs text-charcoal/70">{content.home.triptychPaletteDesc}</p>
-              <div className="mt-5 flex items-center -space-x-2 space-x-reverse">
-                {['#F3E8D5', '#E0CCB2', '#B1835D', '#8C6848', '#4F5648', '#1F2124'].map((hex) => (
-                  <span
-                    key={hex}
-                    className="h-9 w-9 rounded-full border-2 border-ivory-warm shadow-sm"
-                    style={{ backgroundColor: hex }}
-                  />
-                ))}
-              </div>
-              <a
-                href="#color-customizer"
-                className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-charcoal transition hover:text-gold-dark"
-              >
-                <span>مشاهده رندرهای جایگزین</span>
-                <ArrowLeft className="h-3.5 w-3.5" />
-              </a>
-            </div>
-            <img
-              src={assetUrl('images/project-bedroom-suite.jpg')}
-              alt="نمونه پالت رنگی گرم"
-              className="hidden h-36 w-28 shrink-0 rounded-lg object-cover shadow-md sm:block"
-            />
           </div>
         </div>
       </section>
 
-      {/* 05 — REAL PHOTOREALISTIC RENDER CUSTOMIZER */}
-      <ColorPaletteCustomizer />
-
-      {/* 06 — 2D TO 3D TRANSFORMATION */}
-      <TransformationTimeline />
-
-      {/* 07 — SOFTWARE EXPERTISE */}
+      {/* 05 — DELIVERABLES & SOFTWARE EXPERTISE */}
       <section className="grain-overlay bg-charcoal py-20 lg:py-28">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-          {/* Refined 4-pillar Deliverable Index (Zero fake numbers/awards) */}
+          {/* 4-pillar Studio Deliverable Index */}
           <div className="mb-16 grid gap-4 border-b border-charcoal-border pb-14 sm:grid-cols-2 lg:grid-cols-4">
             {[
               {
                 num: '01',
-                title: 'نقشه‌های اجرایی دقیق',
-                desc: 'پلان دیوارچینی، مبلمان، سقف کاذب، نورپردازی و جزئیات نجاری.',
-                icon: Ruler,
+                title: 'کانسپت و چیدمان اختصاصی',
+                desc: 'طراحی فضا متناسب با سبک زندگی، نیازهای عملکردی و زیبایی‌شناسی مدرن.',
+                icon: Compass,
               },
               {
                 num: '02',
-                title: 'مدلسازی سه‌بعدی دقیق',
-                desc: 'ساخت حجم واقعی فضا و کنترل تمام تناسبات پیش از شروع اجرا.',
+                title: 'مدلسازی و جزئیات معماری',
+                desc: 'بررسی دقیق حجم، تناسبات سقف، پنل‌های چوبی و مبلمان پیش از شروع اجرا.',
                 icon: Box,
               },
               {
@@ -418,7 +382,7 @@ export const HomePage: React.FC = () => {
                 num: '04',
                 title: 'متریال‌بورد و کد رنگ',
                 desc: 'پیشنهاد ترکیبی سنگ، چوب، پارچه و رنگ با کدهای استاندارد HEX.',
-                icon: Layers,
+                icon: Palette,
               },
             ].map((item) => {
               const Icon = item.icon;
@@ -491,7 +455,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 08 — FINAL CONVERSION BANNER */}
+      {/* 06 — FINAL CONVERSION BANNER */}
       <section className="relative overflow-hidden border-t border-charcoal-border bg-ivory py-20 text-charcoal lg:py-24">
         <div className="arch-grid-light pointer-events-none absolute inset-0" />
         <div className="relative mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-8 px-5 sm:px-8 lg:flex-row lg:items-center lg:px-12">
@@ -507,7 +471,7 @@ export const HomePage: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3.5">
-            <Link to="/contact" className="btn-gold px-8 py-4 text-sm">
+            <Link to="/about-contact" className="btn-gold px-8 py-4 text-sm">
               <span>{content.home.finalCtaButton}</span>
               <ArrowLeft className="h-4 w-4" />
             </Link>

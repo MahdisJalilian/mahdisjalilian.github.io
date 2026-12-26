@@ -85,7 +85,7 @@ export const SoftwarePage: React.FC = () => {
               رندرینگ V-Ray) را پیشنهاد دهیم.
             </p>
             <div className="mt-6">
-              <Link to="/contact" className="btn-gold px-8 py-3.5">
+              <Link to="/about-contact" className="btn-gold px-8 py-3.5">
                 <span>درخواست مشاوره و برآورد هزینه</span>
                 <ArrowLeft className="h-4 w-4" />
               </Link>

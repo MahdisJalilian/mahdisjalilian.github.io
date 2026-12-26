@@ -93,7 +93,7 @@ export interface ProjectItem {
   domain: ProjectDomain;
   style: DesignStyle;
   roomType: RoomType;
-  location: string;
+  location?: string;
   areaSqm: number;
   year: number;
   durationWeeks: number;

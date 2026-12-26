@@ -20,9 +20,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'خانه', end: true },
   { to: '/projects', label: 'نمونه‌کارها' },
   { to: '/services', label: 'خدمات' },
-  { to: '/3d-modeling', label: 'طراحی سه‌بعدی' },
-  { to: '/about', label: 'درباره ما' },
-  { to: '/contact', label: 'تماس با ما' },
+  { to: '/about-contact', label: 'درباره و تماس' },
 ];
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -36,6 +34,15 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     setMobileOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -53,6 +60,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
   return (
     <div className="flex min-h-screen flex-col bg-charcoal text-ivory">
+      {/* Skip to main content (WCAG 2.2 AA) */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[100] focus:rounded-full focus:bg-gold focus:px-5 focus:py-2.5 focus:text-xs focus:font-bold focus:text-charcoal focus:shadow-lg"
+      >
+        پرش به محتوای اصلی
+      </a>
+
       {/* Persistent RTL Navigation */}
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
@@ -92,7 +107,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
           <div className="hidden shrink-0 items-center gap-2.5 lg:flex">
             <Link
-              to="/contact"
+              to="/about-contact"
               className="group inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-gold/70 bg-[#1F2227] px-5 py-2.5 text-[13px] font-semibold text-ivory transition-all duration-300 hover:border-gold hover:bg-gold hover:text-charcoal"
             >
               <span>درخواست مشاوره</span>
@@ -102,10 +117,12 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
           <button
             onClick={() => setMobileOpen((v) => !v)}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-charcoal-border bg-[#1F2227] text-ivory transition hover:border-gold hover:text-gold lg:hidden"
-            aria-label="باز کردن منو"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-charcoal-border bg-[#1F2227] text-ivory transition hover:border-gold hover:text-gold lg:hidden"
+            aria-label={mobileOpen ? 'بستن منو' : 'باز کردن منو'}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
 
@@ -120,7 +137,13 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
       {/* Mobile Slide-out Sidebar Drawer (OUTSIDE header so fixed covers 100vh cleanly) */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end lg:hidden">
+        <div
+          id="mobile-nav-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="منوی ناوبری موبایل"
+          className="fixed inset-0 z-50 flex justify-end lg:hidden"
+        >
           <div
             className="fixed inset-0 bg-black/70 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
@@ -153,13 +176,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </NavLink>
               ))}
               <NavLink
-                to="/cad-drawings"
-                className="flex items-center justify-between py-3.5 text-sm font-medium text-ivory/85"
-              >
-                <span>نقشه‌های اجرایی CAD</span>
-                <ArrowUpLeft className="h-4 w-4 opacity-50" />
-              </NavLink>
-              <NavLink
                 to="/software"
                 className="flex items-center justify-between py-3.5 text-sm font-medium text-ivory/85"
               >
@@ -168,7 +184,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               </NavLink>
             </nav>
             <div className="border-t border-charcoal-border bg-[#111215] p-5">
-              <Link to="/contact" className="btn-gold w-full text-xs">
+              <Link to="/about-contact" className="btn-gold w-full text-xs">
                 <span>درخواست مشاوره و برآورد هزینه</span>
                 <Send className="h-4 w-4" />
               </Link>
@@ -177,7 +193,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         </div>
       )}
 
-      <main className={isHome ? 'flex-1 animate-page-reveal' : 'flex-1 pt-[78px] animate-page-reveal'}>
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className={isHome ? 'flex-1 outline-none animate-page-reveal' : 'flex-1 pt-[78px] outline-none animate-page-reveal'}
+      >
         {children}
       </main>
 
@@ -219,7 +239,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   <Linkedin className="h-4 w-4" />
                 </a>
                 <Link
-                  to="/contact"
+                  to="/about-contact"
                   className="flex h-10 w-10 items-center justify-center rounded-full border border-charcoal-border text-concrete transition hover:border-gold hover:text-gold"
                   aria-label="تماس و مشاوره"
                 >
@@ -235,6 +255,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               </h3>
               <ul className="space-y-3 text-sm text-concrete">
                 <li>
+                  <Link to="/" className="transition hover:text-ivory">
+                    صفحه اصلی
+                  </Link>
+                </li>
+                <li>
                   <Link to="/projects" className="transition hover:text-ivory">
                     گالری نمونه‌کارها
                   </Link>
@@ -245,23 +270,13 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   </Link>
                 </li>
                 <li>
-                  <Link to="/cad-drawings" className="transition hover:text-ivory">
-                    طراحی دوبعدی و نقشه‌های اجرایی
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/3d-modeling" className="transition hover:text-ivory">
-                    مدلسازی سه‌بعدی و رندرینگ
-                  </Link>
-                </li>
-                <li>
                   <Link to="/software" className="transition hover:text-ivory">
                     معرفی نرم‌افزارها و تخصص‌ها
                   </Link>
                 </li>
                 <li>
-                  <Link to="/about" className="transition hover:text-ivory">
-                    درباره استودیو {content.brand.designerFullName}
+                  <Link to="/about-contact" className="transition hover:text-ivory">
+                    درباره استودیو {content.brand.designerFullName} و تماس
                   </Link>
                 </li>
               </ul>
@@ -296,7 +311,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   <span dir="ltr">{content.brand.email}</span>
                 </li>
               </ul>
-              <Link to="/contact" className="btn-outline-gold mt-6 w-full text-xs">
+              <Link to="/about-contact" className="btn-outline-gold mt-6 w-full text-xs">
                 شروع مشاوره با {content.brand.designerFullName}
               </Link>
             </div>

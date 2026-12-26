@@ -34,6 +34,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
   };
 
   useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowLeft') next();
@@ -44,11 +45,17 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
     return () => {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
+      previousFocus?.focus?.();
     };
   }, [images.length]);
 
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col bg-black/95 backdrop-blur-md">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={current.title}
+      className="fixed inset-0 z-[100] flex flex-col bg-black/95 backdrop-blur-md"
+    >
       {/* Top bar */}
       <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
         <div>

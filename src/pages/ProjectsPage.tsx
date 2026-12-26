@@ -4,7 +4,6 @@ import {
   SlidersHorizontal,
   ArrowUpLeft,
   Maximize2,
-  MapPin,
   Calendar,
   RotateCcw,
   Layers,
@@ -43,7 +42,7 @@ export const ProjectsPage: React.FC = () => {
     return PROJECTS.filter((p) => {
       if (
         search.trim() &&
-        !`${p.title} ${p.subtitle} ${p.location} ${p.category} ${p.style}`
+        !`${p.title} ${p.subtitle} ${p.category} ${p.style}`
           .toLowerCase()
           .includes(search.trim().toLowerCase())
       ) {
@@ -103,7 +102,7 @@ export const ProjectsPage: React.FC = () => {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="جستجوی پروژه، محله یا سبک..."
+              placeholder="جستجوی پروژه، سبک یا سال..."
               className="w-full rounded-full border border-charcoal/15 bg-white py-2 pr-10 pl-4 text-xs font-medium text-charcoal outline-none transition focus:border-gold-dark"
             />
           </div>
@@ -191,12 +190,9 @@ export const ProjectsPage: React.FC = () => {
                     <div className="flex flex-1 flex-col justify-between p-5 sm:p-7">
                       <div>
                         <div className="mb-2 flex flex-wrap items-center gap-3 text-[11px] text-taupe">
-                          <span className="inline-flex items-center gap-1">
-                            <MapPin className="h-3.5 w-3.5 text-gold-dark" /> {proj.location}
-                          </span>
-                          <span className="tabular-nums">{proj.areaSqm} م²</span>
+                          <span className="tabular-nums">{proj.areaSqm} مترمربع</span>
                           <span className="inline-flex items-center gap-1 tabular-nums">
-                            <Calendar className="h-3.5 w-3.5 text-gold-dark" /> {proj.year}
+                            <Calendar className="h-3.5 w-3.5 text-gold-dark" /> سال {proj.year}
                           </span>
                         </div>
                         <Link to={`/projects/${proj.slug}`}>

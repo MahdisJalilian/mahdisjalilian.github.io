@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   ArrowRight,
-  MapPin,
   Calendar,
   Maximize2,
   Layers,
@@ -16,8 +15,6 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { useSiteContent } from '../context/SiteContentContext';
-import { CadBlueprintViewer } from '../components/CadBlueprintViewer';
-import { RenderVariationSelector } from '../components/RenderVariationSelector';
 import { ImageLightbox } from '../components/ImageLightbox';
 import { SoftwareBadgeIcon } from '../components/SoftwareLogos';
 
@@ -33,52 +30,7 @@ export const ProjectDetailPage: React.FC = () => {
     content.projects[(currentIdx - 1 + content.projects.length) % content.projects.length];
   const nextProject = content.projects[(currentIdx + 1) % content.projects.length];
 
-  const [selectedCadId, setSelectedCadId] = useState(project.cadImages[1]?.id ?? project.cadImages[0].id);
-  const [selectedModelStage, setSelectedModelStage] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-
-  const selectedCad =
-    project.cadImages.find((c) => c.id === selectedCadId) ?? project.cadImages[0];
-
-  const modelStages = [
-    {
-      label: 'وایرفریم سه‌بعدی',
-      en: '3D Wireframe',
-      desc: 'بررسی دقیق شبکه خطوط هندسی، زاویه دیدها و تقاطع احجام در 3ds Max.',
-      image: project.wireframeImage,
-      filter: 'grayscale(100%) contrast(1.25) brightness(0.95)',
-    },
-    {
-      label: 'مدل گلی سفید',
-      en: 'White Clay Model',
-      desc: 'ارزیابی نور طبیعی، سایه‌ها و تناسبات معماری پیش از اعمال بافت و رنگ.',
-      image: project.clayModelImage,
-      filter: 'grayscale(100%) brightness(1.16) contrast(0.88)',
-    },
-    {
-      label: 'متریال اولیه',
-      en: 'Basic Material Model',
-      desc: 'تست اولیه رنگ چوب، سنگ و پارچه برای رسیدن به هارمونی کلی فضا.',
-      image: project.basicMaterialImage,
-      filter: 'saturate(0.45) brightness(1.06)',
-    },
-    {
-      label: 'مدل جزئیات‌دار',
-      en: 'Detailed 3D Model',
-      desc: 'افزودن پنل‌های شیاردار، اکسسوری، گیاهان و تجهیزات دقیق نورپردازی.',
-      image: project.detailedModelImage,
-      filter: 'saturate(0.82) contrast(1.04)',
-    },
-    {
-      label: 'رندر نهایی V-Ray',
-      en: 'Final Visualization',
-      desc: 'تصویرسازی نهایی با بازتاب واقعی، نورپردازی فیزیکی و پست‌پروداکشن ادیتوریال.',
-      image: project.coverImage,
-      filter: 'none',
-    },
-  ];
-
-  const activeStage = modelStages[selectedModelStage];
 
   return (
     <div className="min-h-screen bg-charcoal text-ivory">
@@ -110,11 +62,9 @@ export const ProjectDetailPage: React.FC = () => {
                   <span className="rounded-full border border-gold/40 bg-charcoal/75 px-3 py-1 text-[11px] text-gold">
                     {project.style}
                   </span>
-                  {project.isSample && (
-                    <span className="rounded-full border border-white/20 bg-charcoal/75 px-3 py-1 text-[10px] text-concrete">
-                      پروژه نمونه نمایشی
-                    </span>
-                  )}
+                  <span className="rounded-full border border-white/20 bg-charcoal/75 px-3 py-1 text-[10px] text-ivory/90">
+                    طراح: {content.brand.designerFullName}
+                  </span>
                 </div>
                 <h1 className="text-3xl font-black text-ivory sm:text-5xl">{project.title}</h1>
                 <p className="mt-2 text-sm text-ivory/80 sm:text-base">{project.subtitle}</p>
@@ -133,9 +83,8 @@ export const ProjectDetailPage: React.FC = () => {
 
         {/* Metadata Bar */}
         <div className="bg-[#141619]">
-          <div className="mx-auto grid max-w-[1440px] grid-cols-2 divide-x divide-x-reverse divide-charcoal-border px-5 sm:px-8 md:grid-cols-5 lg:px-12">
+          <div className="mx-auto grid max-w-[1440px] grid-cols-2 divide-x divide-x-reverse divide-charcoal-border px-5 sm:px-8 md:grid-cols-4 lg:px-12">
             {[
-              { label: 'موقعیت', value: project.location, icon: MapPin },
               { label: 'متراژ', value: `${project.areaSqm} مترمربع`, icon: Maximize2 },
               { label: 'سال طراحی', value: String(project.year), icon: Calendar },
               { label: 'دسته‌بندی', value: project.domain, icon: Compass },
@@ -156,137 +105,13 @@ export const ProjectDetailPage: React.FC = () => {
         </div>
       </section>
 
-      {/* B. ORIGINAL ARCHITECTURAL DRAWINGS (2D CAD) */}
-      <section className="border-b border-charcoal-border bg-charcoal py-16 lg:py-24">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="font-mono text-xs tracking-widest text-gold">01 — 2D CAD DRAWINGS</span>
-              <h2 className="mt-2 text-2xl font-extrabold text-ivory sm:text-3xl">
-                نقشه‌های دوبعدی و شیت‌های اجرایی
-              </h2>
-              <p className="mt-2 text-sm text-concrete">
-                هر شیت را انتخاب کنید، لایه‌ها (ابعاد، مبلمان، نورپردازی، شبکه) را روشن/خاموش کنید و روی جزئیات زوم نمایید.
-              </p>
-            </div>
-          </div>
-
-          <div className="no-scrollbar mb-6 flex gap-2 overflow-x-auto pb-1">
-            {project.cadImages.map((sheet) => {
-              const active = sheet.id === selectedCad.id;
-              return (
-                <button
-                  key={sheet.id}
-                  onClick={() => setSelectedCadId(sheet.id)}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition ${
-                    active
-                      ? 'border-gold bg-gold text-charcoal font-bold'
-                      : 'border-charcoal-border bg-charcoal-soft text-ivory/80 hover:border-gold/50'
-                  }`}
-                >
-                  <span className="font-mono text-[10px] opacity-80">{sheet.sheetCode}</span>
-                  <span>{sheet.title}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <CadBlueprintViewer
-            drawing={selectedCad}
-            areaSqm={project.areaSqm}
-            projectTitle={project.title}
-          />
-        </div>
-      </section>
-
-      {/* C. 3D MODELING PRESENTATION */}
-      <section className="border-b border-charcoal/10 bg-ivory py-16 text-charcoal lg:py-24">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-          <div className="mb-10">
-            <span className="font-mono text-xs font-semibold tracking-widest text-gold-dark">
-              02 — 3D MODELING SEQUENCE
-            </span>
-            <h2 className="mt-2 text-2xl font-extrabold text-charcoal sm:text-3xl">
-              روند تبدیل نقشه دوبعدی به مدل سه‌بعدی و رندر نهایی
-            </h2>
-            <p className="mt-2 text-sm text-charcoal/70">
-              مراحل پنج‌گانه مدلسازی این پروژه از شبکه وایرفریم تا تصویرسازی نهایی را مرور کنید.
-            </p>
-          </div>
-
-          {/* Sequence Tabs (single scrollable strip on mobile) */}
-          <div className="no-scrollbar mb-6 flex gap-2.5 overflow-x-auto pb-1 md:grid md:grid-cols-5">
-            {modelStages.map((st, idx) => {
-              const active = idx === selectedModelStage;
-              return (
-                <button
-                  key={st.en}
-                  onClick={() => setSelectedModelStage(idx)}
-                  className={`min-w-[175px] shrink-0 rounded-lg border p-3.5 text-right transition md:min-w-0 ${
-                    active
-                      ? 'border-charcoal bg-charcoal text-ivory shadow-editorial'
-                      : 'border-charcoal/15 bg-white text-charcoal/80 hover:border-gold-dark'
-                  }`}
-                >
-                  <div className={`font-mono text-[11px] font-bold ${active ? 'text-gold' : 'text-gold-dark'}`}>
-                    0{idx + 1} · {st.en}
-                  </div>
-                  <div className="mt-1 text-xs font-bold">{st.label}</div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Stage Preview */}
-          <div className="overflow-hidden rounded-xl border border-charcoal/15 bg-charcoal shadow-editorial">
-            <div className="relative aspect-[16/9]">
-              <img
-                src={activeStage.image}
-                alt={activeStage.label}
-                className="h-full w-full object-cover transition-all duration-500"
-                style={{ filter: activeStage.filter }}
-              />
-              <div className="absolute top-4 right-4 rounded-full bg-charcoal/85 px-4 py-1.5 text-xs font-bold text-gold backdrop-blur-md">
-                مرحله 0{selectedModelStage + 1}: {activeStage.label}
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 px-6 py-4 text-xs text-ivory/85">
-              <p>{activeStage.desc}</p>
-              <span className="font-mono text-gold">{activeStage.en}</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* D. RENDER VARIATION SYSTEM (A..E + Before/After) */}
-      <section className="border-b border-charcoal-border bg-[#141619] py-16 lg:py-24">
-        <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-          <div className="mb-10">
-            <span className="font-mono text-xs tracking-widest text-gold">
-              03 — RENDER VARIATIONS (A – E)
-            </span>
-            <h2 className="mt-2 text-2xl font-extrabold text-ivory sm:text-3xl">
-              مقایسه نسخه‌های جایگزین رنگ و متریال
-            </h2>
-            <p className="mt-2 text-sm text-concrete">
-              از میان ۵ پالت جایگزین انتخاب کنید یا حالت مقایسه قبل/بعد و روز/شب را فعال نمایید.
-            </p>
-          </div>
-
-          <RenderVariationSelector
-            variations={project.renderVariations}
-            projectTitle={project.title}
-          />
-        </div>
-      </section>
-
-      {/* E. PHOTOREALISTIC RENDERING GALLERY */}
+      {/* B. PHOTOREALISTIC RENDERING GALLERY */}
       <section className="border-b border-charcoal/10 bg-ivory-soft py-16 text-charcoal lg:py-24">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div>
               <span className="font-mono text-xs font-semibold tracking-widest text-gold-dark">
-                04 — RENDERING GALLERY
+                01 — RENDERING GALLERY
               </span>
               <h2 className="mt-2 text-2xl font-extrabold text-charcoal sm:text-3xl">
                 گالری رندرهای واقع‌گرایانه
@@ -330,14 +155,13 @@ export const ProjectDetailPage: React.FC = () => {
         </div>
       </section>
 
-      {/* F. DESIGN EXPLANATION, MATERIAL BOARD & TECHNICAL SPECS */}
+      {/* C. DESIGN EXPLANATION, MATERIAL BOARD & TECHNICAL SPECS */}
       <section className="bg-charcoal py-16 lg:py-24">
         <div className="mx-auto grid max-w-[1440px] gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
-          {/* Design Narrative */}
           <div className="space-y-8 lg:col-span-7">
             <div>
               <span className="font-mono text-xs tracking-widest text-gold">
-                05 — DESIGN NARRATIVE
+                02 — DESIGN NARRATIVE
               </span>
               <h2 className="mt-2 text-2xl font-extrabold text-ivory sm:text-3xl">
                 تحلیل و توضیح کانسپت طراحی
@@ -370,7 +194,6 @@ export const ProjectDetailPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Right/Left Sidebar: Material Board + Technical Specs */}
           <div className="space-y-6 lg:col-span-5">
             {/* Material Board */}
             <div className="rounded-xl border border-charcoal-border bg-ivory p-6 text-charcoal">
@@ -391,7 +214,9 @@ export const ProjectDetailPage: React.FC = () => {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="truncate text-xs font-bold text-charcoal">{m.name}</span>
-                        <span className="font-mono text-[10px] text-taupe">{m.hex}</span>
+                        <span dir="ltr" className="font-mono text-[10px] text-taupe">
+                          {m.hex}
+                        </span>
                       </div>
                       <div className="text-[11px] font-medium text-gold-dark">
                         {m.category} · {m.finish}
@@ -418,7 +243,7 @@ export const ProjectDetailPage: React.FC = () => {
                 ))}
               </div>
               <div className="space-y-2 border-t border-charcoal-border pt-4">
-                <div className="text-xs font-semibold text-gold">مراحل تحویل‌شده:</div>
+                <div className="text-xs font-semibold text-gold">ویژگی‌های ارائه:</div>
                 {project.stages.map((st) => (
                   <div key={st} className="flex items-center gap-2 text-xs text-concrete">
                     <CheckCircle2 className="h-3.5 w-3.5 text-gold" />
@@ -426,7 +251,7 @@ export const ProjectDetailPage: React.FC = () => {
                   </div>
                 ))}
               </div>
-              <Link to="/contact" className="btn-gold mt-6 w-full text-xs">
+              <Link to="/about-contact" className="btn-gold mt-6 w-full text-xs">
                 <span>سفارش پروژه مشابه این طرح</span>
                 <ArrowLeft className="h-4 w-4" />
               </Link>
@@ -435,7 +260,7 @@ export const ProjectDetailPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Next / Previous Project Case-Study Navigation */}
+      {/* Next / Previous Project Navigation */}
       {content.projects.length > 1 && (
         <section className="border-t border-charcoal-border bg-[#121417]">
           <div className="mx-auto grid max-w-[1440px] sm:grid-cols-2">
