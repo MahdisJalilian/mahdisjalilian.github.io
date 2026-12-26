@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { STUDIO_SERVICES } from '../data/services';
 import { resolveSafeImage } from '../utils/resolveImage';
+import { useCms } from '../context/CmsContext';
+import { usePageSeo } from '../utils/usePageSeo';
 
 const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
   Compass,
@@ -38,12 +40,39 @@ const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
 const CATEGORIES = ['همه', 'طراحی', 'نقشه‌کشی', 'سه‌بعدی', 'مشاوره'] as const;
 
 export const ServicesPage: React.FC = () => {
+  const { getPageBySlug } = useCms();
+  const pageData = getPageBySlug('services');
+  const heroSec = pageData?.sections.find((s) => s.type === 'hero');
+  const listSec = pageData?.sections.find((s) => s.type === 'services');
+
+  usePageSeo({
+    title: pageData?.seoTitle || 'خدمات طراحی داخلی | استودیو مهدیس جلیلیان',
+    description: pageData?.seoDescription,
+    ogImage: pageData?.ogImage,
+    noIndex: pageData?.noIndex,
+  });
+
   const [activeCat, setActiveCat] = useState<string>('همه');
+
+  const sourceServices =
+    listSec?.items && listSec.items.length > 0
+      ? listSec.items.map((it, i) => ({
+          ...(STUDIO_SERVICES[i] ?? STUDIO_SERVICES[0]),
+          id: it.id,
+          title: it.title,
+          fullDesc: it.description || STUDIO_SERVICES[i]?.fullDesc || '',
+          duration: it.subtitle || STUDIO_SERVICES[i]?.duration || '',
+          category: (it.category as 'طراحی' | 'نقشه‌کشی' | 'سه‌بعدی' | 'مشاوره') || STUDIO_SERVICES[i]?.category || 'طراحی',
+          image: it.image || STUDIO_SERVICES[i]?.image || './images/hero-living.webp',
+          deliverables: it.meta && it.meta.length > 0 ? it.meta : STUDIO_SERVICES[i]?.deliverables || [],
+          iconName: it.iconName || STUDIO_SERVICES[i]?.iconName || 'Compass',
+        }))
+      : STUDIO_SERVICES;
 
   const items =
     activeCat === 'همه'
-      ? STUDIO_SERVICES
-      : STUDIO_SERVICES.filter((s) => s.category === activeCat);
+      ? sourceServices
+      : sourceServices.filter((s) => s.category === activeCat);
 
   return (
     <div className="min-h-screen bg-charcoal text-ivory">
@@ -52,14 +81,15 @@ export const ServicesPage: React.FC = () => {
         <div className="arch-grid-dark pointer-events-none absolute inset-0" />
         <div className="relative mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <span className="font-mono text-xs tracking-widest text-gold">
-            STUDIO SERVICES & CAPABILITIES
+            {heroSec?.eyebrow || 'STUDIO SERVICES & CAPABILITIES'}
           </span>
           <h1 className="mt-3 text-4xl font-black text-ivory sm:text-5xl">
-            خدمات <span className="text-gold">طراحی داخلی و معماری</span>
+            {heroSec?.heading || 'خدمات'}{' '}
+            <span className="text-gold">{heroSec?.headingHighlight || 'طراحی داخلی و معماری'}</span>
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-8 text-concrete sm:text-base">
-            از ایده‌پردازی اولیه و نقشه‌کشی دقیق اجرایی تا مدلسازی سه‌بعدی، رندرینگ سینمایی و
-            انتخاب متریال؛ ۱۲ خدمت تخصصی برای تبدیل فضای شما به محیطی ماندگار و ارزشمند.
+            {heroSec?.subheading ||
+              'از ایده‌پردازی اولیه و نقشه‌کشی دقیق اجرایی تا مدلسازی سه‌بعدی، رندرینگ سینمایی و انتخاب متریال؛ ۱۲ خدمت تخصصی برای تبدیل فضای شما به محیطی ماندگار و ارزشمند.'}
           </p>
 
           {/* Category Filter */}

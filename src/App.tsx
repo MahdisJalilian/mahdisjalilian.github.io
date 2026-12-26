@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { HashRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { SiteContentProvider } from './context/SiteContentContext';
+import { CmsProvider } from './context/CmsContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { PageSkeleton } from './components/Skeleton';
@@ -21,6 +22,10 @@ const SoftwarePage = lazy(() =>
 );
 const AboutContactPage = lazy(() =>
   import('./pages/AboutContactPage').then((m) => ({ default: m.AboutContactPage }))
+);
+const BlogPage = lazy(() => import('./pages/BlogPage').then((m) => ({ default: m.BlogPage })));
+const BlogPostPage = lazy(() =>
+  import('./pages/BlogPostPage').then((m) => ({ default: m.BlogPostPage }))
 );
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
 
@@ -49,6 +54,8 @@ const RouteContent: React.FC = () => {
           <Route path="/projects/:slug" element={<ProjectDetailPage />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/software" element={<SoftwarePage />} />
+          <Route path="/blog" element={<BlogPage />} />
+          <Route path="/blog/:slug" element={<BlogPostPage />} />
           <Route path="/about-contact" element={<AboutContactPage />} />
           <Route path="/about" element={<AboutContactPage />} />
           <Route path="/contact" element={<AboutContactPage />} />
@@ -62,11 +69,13 @@ const RouteContent: React.FC = () => {
 export function App() {
   return (
     <ErrorBoundary>
-      <SiteContentProvider>
-        <HashRouter>
-          <RouteContent />
-        </HashRouter>
-      </SiteContentProvider>
+      <CmsProvider>
+        <SiteContentProvider>
+          <HashRouter>
+            <RouteContent />
+          </HashRouter>
+        </SiteContentProvider>
+      </CmsProvider>
     </ErrorBoundary>
   );
 }

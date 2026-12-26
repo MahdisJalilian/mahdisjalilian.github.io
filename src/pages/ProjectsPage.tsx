@@ -16,12 +16,28 @@ import {
   ALL_ROOMS,
   ALL_DOMAINS,
 } from '../data/projects';
-import { useSiteContent } from '../context/SiteContentContext';
+import { useCms } from '../context/CmsContext';
 import { ProjectCardSkeleton, SmartImage } from '../components/Skeleton';
+import { usePageSeo } from '../utils/usePageSeo';
 
 export const ProjectsPage: React.FC = () => {
-  const { content } = useSiteContent();
-  const PROJECTS = content.projects;
+  const { publishedProjects, getPageBySlug } = useCms();
+  const pageData = getPageBySlug('projects');
+  const hero = pageData?.sections.find((s) => s.type === 'hero' && s.enabled);
+
+  usePageSeo({
+    title: pageData?.seoTitle || 'نمونه‌کارها | استودیو معماری داخلی مهدیس جلیلیان',
+    description: pageData?.seoDescription,
+    ogImage: pageData?.ogImage,
+    noIndex: pageData?.noIndex,
+  });
+
+  const PROJECTS = publishedProjects.map((p) => ({
+    ...p,
+    areaSqm: p.areaText,
+    year: p.yearText,
+    durationWeeks: p.durationText,
+  }));
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<string>('همه');
   const [style, setStyle] = useState<string>('همه');
@@ -99,10 +115,11 @@ export const ProjectsPage: React.FC = () => {
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-3.5 py-1 text-[11px] font-medium text-gold">
                 <Layers className="h-3.5 w-3.5" />
-                آرشیو پروژه‌های نمونه (قابل ویرایش)
+                {hero?.eyebrow || 'آرشیو پروژه‌های استودیو'}
               </span>
               <h1 className="mt-3 text-3xl font-black text-ivory sm:text-5xl">
-                گالری <span className="text-gold">نمونه‌کارها</span>
+                {hero?.heading || 'گالری'}{' '}
+                <span className="text-gold">{hero?.headingHighlight || 'نمونه‌کارها'}</span>
               </h1>
             </div>
             <div className="font-mono text-xs text-gold tabular-nums">

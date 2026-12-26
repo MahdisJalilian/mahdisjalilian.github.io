@@ -14,18 +14,42 @@ import {
 import { SOFTWARE_TOOLS } from '../data/software';
 import { SoftwareBadgeIcon } from '../components/SoftwareLogos';
 import { BrandLogo } from '../components/BrandLogo';
-import { useSiteContent } from '../context/SiteContentContext';
+import { useCms } from '../context/CmsContext';
 import { resolveSafeImage } from '../utils/resolveImage';
 import { normalizeDigitsForPhone } from '../utils/security';
+import { usePageSeo } from '../utils/usePageSeo';
 
 export const AboutContactPage: React.FC = () => {
-  const { content } = useSiteContent();
-  const studioImg = resolveSafeImage(content.about.studioImage, 'images/project-office-exec.webp');
-  const waDigits = normalizeDigitsForPhone(content.brand.whatsapp) || '989000000000';
+  const { settings, getPageBySlug } = useCms();
+  const pageData = getPageBySlug('about-contact');
+  const heroSec = pageData?.sections.find((s) => s.id === 'about-hero');
+  const contactSec = pageData?.sections.find((s) => s.id === 'contact-whatsapp');
+  const brand = settings.brand;
+
+  usePageSeo({
+    title: pageData?.seoTitle || `درباره و تماس | ${brand.designerFullName}`,
+    description: pageData?.seoDescription,
+    ogImage: pageData?.ogImage,
+    noIndex: pageData?.noIndex,
+  });
+
+  const studioImg = resolveSafeImage(heroSec?.image, 'images/project-office-exec.webp');
+  const waDigits = normalizeDigitsForPhone(brand.whatsapp) || '989000000000';
   const waMessage = encodeURIComponent(
-    `سلام وقت بخیر، برای مشاوره و ثبت سفارش طراحی داخلی در استودیو ${content.brand.designerFullName} پیام می‌دهم.`
+    `سلام وقت بخیر، برای مشاوره و ثبت سفارش طراحی داخلی در استودیو ${brand.designerFullName} پیام می‌دهم.`
   );
   const waHref = `https://wa.me/${waDigits}?text=${waMessage}`;
+
+  const content = {
+    brand,
+    about: {
+      eyebrow: heroSec?.eyebrow || 'ABOUT MAHDIS JALILIAN STUDIO',
+      titleLine1: heroSec?.heading || 'استودیو معماری داخلی',
+      titleHighlight: heroSec?.headingHighlight || brand.designerFullName,
+      introParagraph: heroSec?.body || '',
+      studioImage: heroSec?.image || './images/project-office-exec.webp',
+    },
+  };
 
   return (
     <div className="min-h-screen bg-charcoal text-ivory">
@@ -168,15 +192,14 @@ export const AboutContactPage: React.FC = () => {
                         سریع‌ترین روش ثبت سفارش و مشاوره
                       </span>
                       <h3 className="mt-2 text-2xl font-black text-ivory sm:text-3xl">
-                        برای سفارش، به واتساپ پیام دهید
+                        {contactSec?.heading || 'برای سفارش، به واتساپ پیام دهید'}
                       </h3>
                     </div>
                   </div>
 
                   <p className="max-w-2xl text-sm leading-8 text-ivory/85">
-                    ثبت سفارش در استودیو {content.brand.designerFullName} به‌صورت مستقیم و بدون فرم
-                    انجام می‌شود. کافیست در واتساپ پیام بدهید و اطلاعات اولیه فضای خود را بفرستید
-                    تا پیشنهاد سبک، زمان‌بندی و برآورد هزینه را دریافت کنید.
+                    {contactSec?.body ||
+                      `ثبت سفارش در استودیو ${content.brand.designerFullName} به‌صورت مستقیم و بدون فرم انجام می‌شود. کافیست در واتساپ پیام بدهید و اطلاعات اولیه فضای خود را بفرستید تا پیشنهاد سبک، زمان‌بندی و برآورد هزینه را دریافت کنید.`}
                   </p>
 
                   <div className="grid gap-3 rounded-xl border border-charcoal-border bg-[#121418]/85 p-5 sm:grid-cols-2">

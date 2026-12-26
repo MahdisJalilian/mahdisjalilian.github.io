@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import { useSiteContent } from '../context/SiteContentContext';
+import { useCms } from '../context/CmsContext';
 
 interface BrandLogoProps {
   compact?: boolean;
@@ -17,7 +17,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   light = true,
   size = 'md',
 }) => {
-  const { content } = useSiteContent();
+  const { settings } = useCms();
+  const brand = settings.brand;
   const uid = useId().replace(/:/g, '');
   const gradId = `mj-gold-${uid}`;
 
@@ -71,8 +72,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
               size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-base' : 'text-[19px]'
             } ${light ? 'text-ivory' : 'text-charcoal'}`}
           >
-            {content.brand.nameFirst}{' '}
-            <span className="text-gold">{content.brand.nameSecond}</span>
+            {brand.nameFirst}{' '}
+            <span className="text-gold">{brand.nameSecond}</span>
           </div>
           <div className="mt-0.5 flex items-center gap-1.5">
             <span
@@ -84,7 +85,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
                 light ? 'text-concrete' : 'text-taupe'
               }`}
             >
-              {content.brand.subtitle}
+              {brand.subtitle}
             </span>
           </div>
         </div>

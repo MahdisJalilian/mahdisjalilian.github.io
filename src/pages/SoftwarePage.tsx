@@ -4,8 +4,21 @@ import { CheckCircle2, ArrowLeft, Cpu } from 'lucide-react';
 import { SOFTWARE_TOOLS } from '../data/software';
 import { SoftwareBadgeIcon } from '../components/SoftwareLogos';
 import { resolveSafeImage } from '../utils/resolveImage';
+import { useCms } from '../context/CmsContext';
+import { usePageSeo } from '../utils/usePageSeo';
 
 export const SoftwarePage: React.FC = () => {
+  const { getPageBySlug } = useCms();
+  const pageData = getPageBySlug('software');
+  const heroSec = pageData?.sections.find((s) => s.type === 'hero');
+
+  usePageSeo({
+    title: pageData?.seoTitle || 'نرم‌افزارها و تخصص‌ها | استودیو مهدیس جلیلیان',
+    description: pageData?.seoDescription,
+    ogImage: pageData?.ogImage,
+    noIndex: pageData?.noIndex,
+  });
+
   return (
     <div className="min-h-screen bg-charcoal text-ivory">
       <section className="relative overflow-hidden border-b border-charcoal-border bg-[#141619] py-16 lg:py-24">
@@ -13,14 +26,15 @@ export const SoftwarePage: React.FC = () => {
         <div className="relative mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <span className="inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-3.5 py-1 text-xs font-medium text-gold">
             <Cpu className="h-3.5 w-3.5" />
-            ابزارهای تخصصی طراحی و تصویرسازی
+            {heroSec?.eyebrow || 'ابزارهای تخصصی طراحی و تصویرسازی'}
           </span>
           <h1 className="mt-4 text-4xl font-black text-ivory sm:text-5xl">
-            نرم‌افزارها و <span className="text-gold">تخصص‌های فنی</span>
+            {heroSec?.heading || 'نرم‌افزارها و'}{' '}
+            <span className="text-gold">{heroSec?.headingHighlight || 'تخصص‌های فنی'}</span>
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-8 text-concrete sm:text-base">
-            جریان کاری استودیو بر پایه چهار ابزار استاندارد صنعت معماری و تصویرسازی شکل گرفته است
-            تا دقت مهندسی و کیفیت سینمایی در کنار هم ارائه شوند.
+            {heroSec?.subheading ||
+              'جریان کاری استودیو بر پایه چهار ابزار استاندارد صنعت معماری و تصویرسازی شکل گرفته است تا دقت مهندسی و کیفیت سینمایی در کنار هم ارائه شوند.'}
           </p>
         </div>
       </section>

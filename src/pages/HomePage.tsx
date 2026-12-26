@@ -18,12 +18,72 @@ import {
 import { SOFTWARE_TOOLS } from '../data/software';
 import { SoftwareBadgeIcon } from '../components/SoftwareLogos';
 import { SmartImage } from '../components/Skeleton';
-import { useSiteContent } from '../context/SiteContentContext';
+import { useCms } from '../context/CmsContext';
 import { assetUrl } from '../utils/assetUrl';
 import { resolveSafeImage as resolveImg } from '../utils/resolveImage';
+import { usePageSeo } from '../utils/usePageSeo';
 
 export const HomePage: React.FC = () => {
-  const { content } = useSiteContent();
+  const { settings, publishedProjects, getPageBySlug } = useCms();
+  const pageData = getPageBySlug('home');
+  const heroSec = pageData?.sections.find((s) => s.id === 'home-hero');
+  const stripSec = pageData?.sections.find((s) => s.id === 'home-software-strip');
+  const featSec = pageData?.sections.find((s) => s.id === 'home-featured');
+  const studioSec = pageData?.sections.find((s) => s.id === 'home-studio-panel');
+  const ctaSec = pageData?.sections.find((s) => s.id === 'home-cta');
+
+  usePageSeo({
+    title: pageData?.seoTitle || settings.seoDefaults.siteTitle,
+    description: pageData?.seoDescription || settings.seoDefaults.metaDescription,
+    ogImage: pageData?.ogImage || settings.seoDefaults.defaultOgImage,
+    noIndex: pageData?.noIndex,
+  });
+
+  const content = {
+    brand: settings.brand,
+    home: {
+      heroEyebrow: heroSec?.eyebrow || `استودیو معماری داخلی ${settings.brand.designerFullName}`,
+      heroTitleLine1: heroSec?.heading || 'از ایده تا واقعیت؛',
+      heroTitleLine2: heroSec?.headingHighlight || `فضاهایی با امضای ${settings.brand.designerFullName}`,
+      heroDescription: heroSec?.subheading || '',
+      heroPrimaryCta: heroSec?.ctaLabel || 'مشاهده نمونه‌کارها',
+      heroSecondaryCta: heroSec?.secondaryCtaLabel || 'ثبت سفارش پروژه',
+      toolsLabel: stripSec?.heading || 'ابزارهای تخصصی ما:',
+      toolsBannerCaption2: stripSec?.subheading || `توسط استودیو ${settings.brand.designerFullName}`,
+      bannerImage: stripSec?.image || './images/villa-transform-banner.webp',
+      featuredEyebrow: featSec?.eyebrow || 'PORTFOLIO',
+      featuredTitle: featSec?.heading || 'پروژه‌های منتخب',
+      featuredDescription: featSec?.subheading || '',
+      featuredCta: featSec?.ctaLabel || 'مشاهده همه پروژه‌ها',
+      triptychContactTitle: studioSec?.eyebrow || 'بیایید با هم خلق کنیم...',
+      triptychContactDesc: studioSec?.subheading || '',
+      finalCtaTitle: ctaSec?.heading || 'فضای خود را به استودیو ما بسپارید',
+      finalCtaDesc: ctaSec?.subheading || '',
+      finalCtaButton: ctaSec?.ctaLabel || 'درخواست مشاوره و برآورد هزینه',
+      heroSlides:
+        heroSec?.items && heroSec.items.length > 0
+          ? heroSec.items.map((it, i) => ({
+              id: String(i + 1).padStart(2, '0'),
+              image: it.image || './images/hero-living-night.webp',
+              projectSlug: it.link || '',
+              tag: it.title,
+            }))
+          : [
+              {
+                id: '01',
+                image: './images/hero-living-night.webp',
+                projectSlug: 'modern-panorama-penthouse',
+                tag: `${settings.brand.designerFullName} · پنت‌هاوس مدرن`,
+              },
+            ],
+    },
+    projects: publishedProjects.map((p) => ({
+      ...p,
+      areaSqm: p.areaText,
+      year: p.yearText,
+    })),
+  };
+
   const [heroIndex, setHeroIndex] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
   const [carouselOffset, setCarouselOffset] = useState(0);

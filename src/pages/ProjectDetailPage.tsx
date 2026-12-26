@@ -14,22 +14,39 @@ import {
   CheckCircle2,
   ArrowLeft,
 } from 'lucide-react';
-import { useSiteContent } from '../context/SiteContentContext';
+import { useCms } from '../context/CmsContext';
 import { ImageLightbox } from '../components/ImageLightbox';
 import { SoftwareBadgeIcon } from '../components/SoftwareLogos';
 import { resolveSafeImage } from '../utils/resolveImage';
+import { usePageSeo } from '../utils/usePageSeo';
 
 export const ProjectDetailPage: React.FC = () => {
-  const { content } = useSiteContent();
+  const { publishedProjects, settings } = useCms();
+  const brand = settings.brand;
   const { slug } = useParams<{ slug: string }>();
   const currentIdx = Math.max(
     0,
-    content.projects.findIndex((p) => p.slug === slug)
+    publishedProjects.findIndex((p) => p.slug === slug)
   );
-  const project = content.projects[currentIdx] ?? content.projects[0];
-  const prevProject =
-    content.projects[(currentIdx - 1 + content.projects.length) % content.projects.length];
-  const nextProject = content.projects[(currentIdx + 1) % content.projects.length];
+  const rawProject = publishedProjects[currentIdx] ?? publishedProjects[0];
+  const project = {
+    ...rawProject,
+    areaSqm: rawProject.areaText,
+    year: rawProject.yearText,
+    durationWeeks: rawProject.durationText,
+    renderImages: rawProject.gallery,
+  };
+  const rawPrev =
+    publishedProjects[(currentIdx - 1 + publishedProjects.length) % publishedProjects.length];
+  const rawNext = publishedProjects[(currentIdx + 1) % publishedProjects.length];
+  const prevProject = { ...rawPrev, areaSqm: rawPrev.areaText };
+  const nextProject = { ...rawNext, areaSqm: rawNext.areaText };
+
+  usePageSeo({
+    title: rawProject.seoTitle || `${rawProject.title} | ${brand.designerFullName}`,
+    description: rawProject.seoDescription || rawProject.shortDescription,
+    ogImage: rawProject.coverImage,
+  });
 
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
@@ -74,7 +91,7 @@ export const ProjectDetailPage: React.FC = () => {
                     {project.style}
                   </span>
                   <span className="rounded-full border border-white/20 bg-charcoal/75 px-3 py-1 text-[10px] text-ivory/90">
-                    طراح: {content.brand.designerFullName}
+                    طراح: {brand.designerFullName}
                   </span>
                 </div>
                 <h1 className="text-2xl font-black leading-snug text-ivory sm:text-4xl lg:text-5xl">
@@ -150,7 +167,15 @@ export const ProjectDetailPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div
+            className={`grid gap-5 ${
+              rawProject.galleryLayout === 'two-column'
+                ? 'sm:grid-cols-2'
+                : rawProject.galleryLayout === 'editorial'
+                ? 'grid-cols-1'
+                : 'sm:grid-cols-2 lg:grid-cols-3'
+            }`}
+          >
             {project.renderImages.map((img, idx) => (
               <button
                 key={img.id}
@@ -264,7 +289,7 @@ export const ProjectDetailPage: React.FC = () => {
                     key={sw}
                     className="inline-flex items-center gap-2 rounded-lg border border-charcoal-border bg-charcoal-deep px-3 py-2"
                   >
-                    <SoftwareBadgeIcon name={sw} size="sm" />
+                    <SoftwareBadgeIcon name={sw as 'AutoCAD' | '3ds Max' | 'Revit' | 'V-Ray'} size="sm" />
                     <span className="font-mono text-xs text-ivory">{sw}</span>
                   </div>
                 ))}
@@ -288,7 +313,7 @@ export const ProjectDetailPage: React.FC = () => {
       </section>
 
       {/* Next / Previous Project Navigation */}
-      {content.projects.length > 1 && (
+      {publishedProjects.length > 1 && (
         <section className="border-t border-charcoal-border bg-[#121417]">
           <div className="mx-auto grid max-w-[1440px] sm:grid-cols-2">
             <Link

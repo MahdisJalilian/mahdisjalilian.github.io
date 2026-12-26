@@ -14,17 +14,13 @@ import {
   ArrowUp,
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
-import { useSiteContent } from '../context/SiteContentContext';
-
-const NAV_ITEMS = [
-  { to: '/', label: 'خانه', end: true },
-  { to: '/projects', label: 'نمونه‌کارها' },
-  { to: '/services', label: 'خدمات' },
-  { to: '/about-contact', label: 'درباره و تماس' },
-];
+import { useCms } from '../context/CmsContext';
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { content } = useSiteContent();
+  const { settings } = useCms();
+  const brand = settings.brand;
+  const headerLinks = settings.headerNav.filter((n) => n.enabled);
+  const footerLinks = settings.footerNav.filter((n) => n.enabled);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -82,11 +78,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           </Link>
 
           <nav className="hidden items-center gap-5 xl:gap-7 lg:flex" aria-label="منوی اصلی">
-            {NAV_ITEMS.map((item) => (
+            {headerLinks.map((item) => (
               <NavLink
-                key={item.to}
+                key={item.id}
                 to={item.to}
-                end={item.end}
+                end={item.to === '/'}
                 className={({ isActive }) =>
                   `relative shrink-0 whitespace-nowrap py-2 text-[13px] xl:text-[14px] font-medium transition-colors ${
                     isActive ? 'text-gold-light' : 'text-ivory hover:text-gold'
@@ -160,11 +156,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               </button>
             </div>
             <nav className="flex flex-1 flex-col divide-y divide-charcoal-border/60 overflow-y-auto px-5 py-3">
-              {NAV_ITEMS.map((item) => (
+              {headerLinks.map((item) => (
                 <NavLink
-                  key={item.to}
+                  key={item.id}
                   to={item.to}
-                  end={item.end}
+                  end={item.to === '/'}
                   className={({ isActive }) =>
                     `flex items-center justify-between py-3.5 text-sm font-medium ${
                       isActive ? 'text-gold' : 'text-ivory'
@@ -219,20 +215,24 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             <div className="lg:col-span-4">
               <BrandLogo />
               <p className="mt-5 max-w-sm text-sm leading-7 text-concrete">
-                {content.brand.footerBio}
+                {brand.footerBio}
               </p>
               <div className="mt-6 flex items-center gap-3">
                 <a
-                  href="#instagram"
-                  onClick={(e) => e.preventDefault()}
+                  href={brand.instagramUrl || '#instagram'}
+                  target={brand.instagramUrl ? '_blank' : undefined}
+                  rel={brand.instagramUrl ? 'noopener noreferrer' : undefined}
+                  onClick={brand.instagramUrl ? undefined : (e) => e.preventDefault()}
                   className="flex h-10 w-10 items-center justify-center rounded-full border border-charcoal-border text-concrete transition hover:border-gold hover:text-gold"
                   aria-label="اینستاگرام"
                 >
                   <Instagram className="h-4 w-4" />
                 </a>
                 <a
-                  href="#linkedin"
-                  onClick={(e) => e.preventDefault()}
+                  href={brand.linkedinUrl || '#linkedin'}
+                  target={brand.linkedinUrl ? '_blank' : undefined}
+                  rel={brand.linkedinUrl ? 'noopener noreferrer' : undefined}
+                  onClick={brand.linkedinUrl ? undefined : (e) => e.preventDefault()}
                   className="flex h-10 w-10 items-center justify-center rounded-full border border-charcoal-border text-concrete transition hover:border-gold hover:text-gold"
                   aria-label="لینکدین"
                 >
@@ -254,31 +254,13 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 دسترسی سریع به صفحات
               </h3>
               <ul className="space-y-3 text-sm text-concrete">
-                <li>
-                  <Link to="/" className="transition hover:text-ivory">
-                    صفحه اصلی
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/projects" className="transition hover:text-ivory">
-                    گالری نمونه‌کارها
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/services" className="transition hover:text-ivory">
-                    خدمات طراحی داخلی
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/software" className="transition hover:text-ivory">
-                    معرفی نرم‌افزارها و تخصص‌ها
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/about-contact" className="transition hover:text-ivory">
-                    درباره استودیو {content.brand.designerFullName} و تماس
-                  </Link>
-                </li>
+                {footerLinks.map((lnk) => (
+                  <li key={lnk.id}>
+                    <Link to={lnk.to} className="transition hover:text-ivory">
+                      {lnk.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -298,28 +280,28 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <ul className="space-y-4 text-sm text-concrete">
                 <li className="flex items-start gap-3">
                   <MapPin className="mt-1 h-4 w-4 shrink-0 text-gold" />
-                  <span>{content.brand.address}</span>
+                  <span>{brand.address}</span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Phone className="h-4 w-4 shrink-0 text-gold" />
                   <span dir="ltr" className="tabular-nums">
-                    {content.brand.phone}
+                    {brand.phone}
                   </span>
                 </li>
                 <li className="flex items-center gap-3">
                   <Mail className="h-4 w-4 shrink-0 text-gold" />
-                  <span dir="ltr">{content.brand.email}</span>
+                  <span dir="ltr">{brand.email}</span>
                 </li>
               </ul>
               <Link to="/about-contact" className="btn-outline-gold mt-6 w-full text-xs">
-                شروع مشاوره با {content.brand.designerFullName}
+                شروع مشاوره با {brand.designerFullName}
               </Link>
             </div>
           </div>
 
           <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-charcoal-border/70 pt-6 text-xs text-concrete/80">
             <p>
-              © {new Date().getFullYear()} {content.brand.copyrightNote}
+              © {new Date().getFullYear()} {brand.copyrightNote}
             </p>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tracking-wider text-gold/80">
               <span>MAHDIS JALILIAN</span>
