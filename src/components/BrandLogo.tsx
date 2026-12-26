@@ -8,9 +8,9 @@ interface BrandLogoProps {
 }
 
 /**
- * Custom MJ Architectural Monogram Logo for Mahdis Jalilian Studio.
- * Combines interlocking geometric "M" and "J" letterforms with
- * contemporary architectural portal elevation lines and champagne-gold finish.
+ * Custom Japandi Curve & Plinth Logo for Mahdis Jalilian Studio (Design #05).
+ * Pairs a solid architectural vertical plinth with a soft quarter-arch
+ * form and champagne-gold finish, adapting to both dark and light surfaces.
  */
 export const BrandLogo: React.FC<BrandLogoProps> = ({
   compact = false,
@@ -20,13 +20,14 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const { content } = useSiteContent();
   const uid = useId().replace(/:/g, '');
   const gradId = `mj-gold-${uid}`;
-  const gradSoftId = `mj-gold-soft-${uid}`;
 
   const dim = size === 'sm' ? 34 : size === 'lg' ? 56 : 44;
+  const plinthColor = light ? '#F3F0E9' : '#17191C';
+  const cutoutColor = light ? '#17191C' : '#F3F0E9';
 
   return (
     <div className="group inline-flex items-center gap-3 select-none">
-      {/* Bespoke MJ Architectural Monogram Mark */}
+      {/* Japandi Curve & Plinth Mark */}
       <svg
         width={dim}
         height={dim}
@@ -37,53 +38,30 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id={gradId} x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#EDD7B0" />
-            <stop offset="50%" stopColor="var(--studio-gold, #C5A16B)" />
-            <stop offset="100%" stopColor="#9A7643" />
-          </linearGradient>
-          <linearGradient id={gradSoftId} x1="12" y1="54" x2="52" y2="10" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="var(--studio-gold, #C5A16B)" stopOpacity="0.6" />
-            <stop offset="100%" stopColor="#EDD7B0" stopOpacity="0.95" />
+          <linearGradient id={gradId} x1="32" y1="11" x2="54" y2="55" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#E6CC9F" />
+            <stop offset="55%" stopColor="var(--studio-gold, #C5A16B)" />
+            <stop offset="100%" stopColor="#A27C44" />
           </linearGradient>
         </defs>
 
-        {/* Outer Chamfered Architectural Frame */}
-        <path
-          d="M14 4H50L60 14V50L50 60H14L4 50V14L14 4Z"
-          fill={light ? 'rgba(23, 25, 28, 0.85)' : 'rgba(243, 240, 233, 0.95)'}
-          stroke={`url(#${gradId})`}
-          strokeWidth="1.9"
-        />
+        {/* Solid Architectural Plinth */}
+        <path d="M14 52V14H28V52H14Z" fill={plinthColor} />
 
-        {/* Delicate Inner Drafting Corner Ticks */}
-        <path
-          d="M13 20V13H20M44 13H51V20M51 44V51H44M20 51H13V44"
-          stroke={`url(#${gradSoftId})`}
-          strokeWidth="1.1"
-          opacity="0.55"
-        />
+        {/* Soft Quarter-Arch Form */}
+        <path d="M32 52V30C32 19.5 40.5 11 51 11V52H32Z" fill={`url(#${gradId})`} />
 
-        {/* Geometric "M" Cantilevered Elevation Form */}
+        {/* Inner Arch Cutout Line */}
         <path
-          d="M16 46V24L24 18L32 30L40 18L48 24V46"
-          stroke={`url(#${gradId})`}
-          strokeWidth="2.5"
-          strokeLinejoin="miter"
+          d="M38 52V36C38 29.4 43.4 24 50 24"
+          stroke={cutoutColor}
+          strokeWidth="2.4"
           strokeLinecap="square"
         />
 
-        {/* Central "J" Architectural Axis & Subtle Return Curve */}
-        <path
-          d="M32 14V44C32 48.2 28.4 50.2 24.4 48.6"
-          stroke={`url(#${gradId})`}
-          strokeWidth="2.1"
-          strokeLinecap="square"
-        />
-
-        {/* Fine Ground Datum Line & Apex Diamond */}
-        <line x1="14" y1="46" x2="50" y2="46" stroke={`url(#${gradSoftId})`} strokeWidth="1.5" />
-        <polygon points="32,8 34.5,11 32,14 29.5,11" fill="#EDD7B0" />
+        {/* Ground Datum Bar & Focal Dot */}
+        <rect x="10" y="52" width="44" height="3.2" fill={`url(#${gradId})`} />
+        <circle cx="21" cy="24" r="3" fill={`url(#${gradId})`} />
       </svg>
 
       {!compact && (

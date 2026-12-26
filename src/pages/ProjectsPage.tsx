@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   SlidersHorizontal,
@@ -15,7 +15,6 @@ import {
   ALL_STYLES,
   ALL_ROOMS,
   ALL_DOMAINS,
-  ALL_YEARS,
 } from '../data/projects';
 import { useSiteContent } from '../context/SiteContentContext';
 import { ProjectCardSkeleton, SmartImage } from '../components/Skeleton';
@@ -28,9 +27,29 @@ export const ProjectsPage: React.FC = () => {
   const [style, setStyle] = useState<string>('همه');
   const [room, setRoom] = useState<string>('همه');
   const [domain, setDomain] = useState<string>('همه');
-  const [year, setYear] = useState<string>('همه');
+  const [year, setYear] = useState<string>('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isFiltering, setIsFiltering] = useState(false);
+  const filterTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    closeBtnRef.current?.focus();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSidebarOpen(false);
+        filterTriggerRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sidebarOpen]);
+
+  const closeSidebar = () => {
+    setSidebarOpen(false);
+    filterTriggerRef.current?.focus();
+  };
 
   const triggerFilter = (fn: () => void) => {
     setIsFiltering(true);
@@ -52,12 +71,13 @@ export const ProjectsPage: React.FC = () => {
       if (style !== 'همه' && p.style !== style) return false;
       if (room !== 'همه' && p.roomType !== room) return false;
       if (domain !== 'همه' && p.domain !== domain) return false;
-      if (year !== 'همه' && String(p.year) !== year) return false;
+      if (year.trim() && !String(p.year).toLowerCase().includes(year.trim().toLowerCase())) return false;
       return true;
     });
-  }, [search, category, style, room, domain, year]);
+  }, [PROJECTS, search, category, style, room, domain, year]);
 
-  const activeFilterCount = [category, style, room, domain, year].filter((v) => v !== 'همه').length;
+  const activeFilterCount =
+    [category, style, room, domain].filter((v) => v !== 'همه').length + (year.trim() ? 1 : 0);
 
   const resetFilters = () =>
     triggerFilter(() => {
@@ -66,7 +86,7 @@ export const ProjectsPage: React.FC = () => {
       setStyle('همه');
       setRoom('همه');
       setDomain('همه');
-      setYear('همه');
+      setYear('');
     });
 
   return (
@@ -99,7 +119,9 @@ export const ProjectsPage: React.FC = () => {
           <div className="relative min-w-[200px] flex-1 max-w-md">
             <Search className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-taupe" />
             <input
-              type="text"
+              id="project-search"
+              type="search"
+              aria-label="جستجوی پروژه، سبک یا سال"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="جستجوی پروژه، سبک یا سال..."
@@ -110,6 +132,7 @@ export const ProjectsPage: React.FC = () => {
           <div className="flex items-center gap-2">
             {activeFilterCount > 0 && (
               <button
+                type="button"
                 onClick={resetFilters}
                 className="inline-flex items-center gap-1 rounded-full border border-charcoal/20 bg-white px-3 py-2 text-xs font-medium text-charcoal hover:border-gold-dark"
               >
@@ -118,6 +141,10 @@ export const ProjectsPage: React.FC = () => {
               </button>
             )}
             <button
+              ref={filterTriggerRef}
+              type="button"
+              aria-expanded={sidebarOpen}
+              aria-controls="projects-filter-drawer"
               onClick={() => setSidebarOpen(true)}
               className="inline-flex items-center gap-2 rounded-full bg-charcoal px-4 py-2 text-xs font-bold text-ivory shadow-sm transition hover:bg-gold hover:text-charcoal"
             >
@@ -190,7 +217,9 @@ export const ProjectsPage: React.FC = () => {
                     <div className="flex flex-1 flex-col justify-between p-5 sm:p-7">
                       <div>
                         <div className="mb-2 flex flex-wrap items-center gap-3 text-[11px] text-taupe">
-                          <span className="tabular-nums">{proj.areaSqm} مترمربع</span>
+                          <span className="tabular-nums">
+                            {String(proj.areaSqm).includes('متر') ? proj.areaSqm : `${proj.areaSqm} مترمربع`}
+                          </span>
                           <span className="inline-flex items-center gap-1 tabular-nums">
                             <Calendar className="h-3.5 w-3.5 text-gold-dark" /> سال {proj.year}
                           </span>
@@ -235,36 +264,48 @@ export const ProjectsPage: React.FC = () => {
 
       {/* === SLIDE-OUT FILTER SIDEBAR === */}
       {sidebarOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end">
+        <div
+          id="projects-filter-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="فیلتر پیشرفته پروژه‌ها"
+          className="fixed inset-0 z-50 flex justify-end"
+        >
           <div
             className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
-            onClick={() => setSidebarOpen(false)}
+            onClick={closeSidebar}
+            aria-hidden="true"
           />
           <aside className="relative z-10 flex h-full w-full max-w-[360px] flex-col border-r border-charcoal-border bg-charcoal text-ivory shadow-2xl">
             <div className="flex items-center justify-between border-b border-charcoal-border px-5 py-4">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="h-4 w-4 text-gold" />
+                <SlidersHorizontal className="h-4 w-4 text-gold" aria-hidden="true" />
                 <h2 className="text-sm font-extrabold">فیلتر پیشرفته پروژه‌ها</h2>
               </div>
               <button
-                onClick={() => setSidebarOpen(false)}
+                ref={closeBtnRef}
+                type="button"
+                aria-label="بستن پنل فیلترها"
+                onClick={closeSidebar}
                 className="flex h-8 w-8 items-center justify-center rounded-full border border-charcoal-border text-concrete hover:border-gold hover:text-gold"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
               {[
-                { label: 'نوع پروژه / دسته‌بندی', value: category, setter: setCategory, options: ALL_CATEGORIES },
-                { label: 'سبک طراحی', value: style, setter: setStyle, options: ALL_STYLES },
-                { label: 'نوع فضا', value: room, setter: setRoom, options: ALL_ROOMS },
-                { label: 'کاربری (مسکونی / تجاری)', value: domain, setter: setDomain, options: ALL_DOMAINS },
-                { label: 'سال طراحی', value: year, setter: setYear, options: ALL_YEARS },
+                { id: 'filter-category', label: 'نوع پروژه / دسته‌بندی', value: category, setter: setCategory, options: ALL_CATEGORIES },
+                { id: 'filter-style', label: 'سبک طراحی', value: style, setter: setStyle, options: ALL_STYLES },
+                { id: 'filter-room', label: 'نوع فضا', value: room, setter: setRoom, options: ALL_ROOMS },
+                { id: 'filter-domain', label: 'کاربری (مسکونی / تجاری)', value: domain, setter: setDomain, options: ALL_DOMAINS },
               ].map((group) => (
-                <div key={group.label}>
-                  <label className="mb-2 block text-xs font-bold text-gold">{group.label}</label>
+                <div key={group.id}>
+                  <label htmlFor={group.id} className="mb-2 block text-xs font-bold text-gold">
+                    {group.label}
+                  </label>
                   <select
+                    id={group.id}
                     value={group.value}
                     onChange={(e) => triggerFilter(() => group.setter(e.target.value))}
                     className="w-full rounded-lg border border-charcoal-border bg-charcoal-deep px-3.5 py-2.5 text-xs font-medium text-ivory outline-none focus:border-gold"
@@ -277,17 +318,32 @@ export const ProjectsPage: React.FC = () => {
                   </select>
                 </div>
               ))}
+              <div>
+                <label htmlFor="filter-year" className="mb-2 block text-xs font-bold text-gold">
+                  سال طراحی
+                </label>
+                <input
+                  id="filter-year"
+                  type="text"
+                  value={year}
+                  onChange={(e) => triggerFilter(() => setYear(e.target.value))}
+                  placeholder="مثلاً 1404 یا ۱۴۰۵..."
+                  className="w-full rounded-lg border border-charcoal-border bg-charcoal-deep px-3.5 py-2.5 text-xs font-medium text-ivory outline-none focus:border-gold"
+                />
+              </div>
             </div>
 
             <div className="flex items-center gap-2 border-t border-charcoal-border bg-[#141619] p-4">
               <button
+                type="button"
                 onClick={resetFilters}
                 className="btn-outline-light flex-1 py-2.5 text-xs"
               >
                 پاک‌کردن همه
               </button>
               <button
-                onClick={() => setSidebarOpen(false)}
+                type="button"
+                onClick={closeSidebar}
                 className="btn-gold flex-1 py-2.5 text-xs"
               >
                 مشاهده {filtered.length} پروژه

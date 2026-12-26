@@ -18,6 +18,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { STUDIO_SERVICES } from '../data/services';
+import { resolveSafeImage } from '../utils/resolveImage';
 
 const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
   Compass,
@@ -62,10 +63,12 @@ export const ServicesPage: React.FC = () => {
           </p>
 
           {/* Category Filter */}
-          <div className="mt-8 flex flex-wrap gap-2">
+          <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="فیلتر دسته‌بندی خدمات">
             {CATEGORIES.map((c) => (
               <button
                 key={c}
+                type="button"
+                aria-pressed={activeCat === c}
                 onClick={() => setActiveCat(c)}
                 className={`rounded-full border px-5 py-2 text-xs font-semibold transition ${
                   activeCat === c
@@ -92,7 +95,7 @@ export const ServicesPage: React.FC = () => {
               >
                 <div className="relative aspect-[16/10] overflow-hidden bg-charcoal">
                   <img
-                    src={service.image}
+                    src={resolveSafeImage(service.image)}
                     alt={service.title}
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"

@@ -36,7 +36,8 @@ import {
 import { useSiteContent } from '../context/SiteContentContext';
 import { supabase } from '../lib/supabase';
 import { BrandLogo } from '../components/BrandLogo';
-import { assetUrl } from '../utils/assetUrl';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { resolveSafeImage as resolveImg } from '../utils/resolveImage';
 import {
   convertFileToWebp,
   saveWebpToLocalGitFolder,
@@ -44,13 +45,7 @@ import {
   formatBytes,
   type WebpConvertResult,
 } from '../utils/imageToWebp';
-import {
-  type ProjectItem,
-  type ProjectCategory,
-  type DesignStyle,
-  type ProjectDomain,
-  type RoomType,
-} from '../types/studio';
+import { type ProjectItem } from '../types/studio';
 
 type Section = 'dashboard' | 'projects' | 'webp' | 'leads' | 'content' | 'sync';
 
@@ -85,11 +80,6 @@ function inferFolder(project: ProjectItem, index: number): string {
   const m = project.coverImage.match(/my-projects\/([^/]+)\//);
   if (m) return m[1];
   return KNOWN_FOLDERS[index] ?? project.slug.replace(/[^a-zA-Z0-9_-]/g, '-');
-}
-
-function resolveImg(raw: string): string {
-  if (!raw) return '';
-  return raw.startsWith('data:') || raw.startsWith('http') ? raw : assetUrl(raw);
 }
 
 const WebpUploadButton: React.FC<{
@@ -181,6 +171,12 @@ export const AdminPage: React.FC = () => {
   const [section, setSection] = useState<Section>('dashboard');
   const [mobileMenu, setMobileMenu] = useState(false);
   const [toast, setToast] = useState<{ msg: string; type: 'ok' | 'err' } | null>(null);
+  const [confirmState, setConfirmState] = useState<{
+    title: string;
+    description: string;
+    confirmLabel: string;
+    onConfirm: () => void;
+  } | null>(null);
 
   // Auth Gate
   const [authUserEmail, setAuthUserEmail] = useState<string | null>(null);
@@ -192,7 +188,7 @@ export const AdminPage: React.FC = () => {
 
   // Projects Manager
   const [projectSearch, setProjectSearch] = useState('');
-  const [projectYearFilter, setProjectYearFilter] = useState('همه');
+  const [projectYearFilter, setProjectYearFilter] = useState('');
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [lastWebpMeta, setLastWebpMeta] = useState<string | null>(null);
 
@@ -355,13 +351,20 @@ export const AdminPage: React.FC = () => {
       return;
     }
     const name = content.projects[idx]?.title;
-    if (!window.confirm(`آیا از حذف پروژه «${name}» مطمئن هستید؟`)) return;
-    updateContent((prev) => ({
-      ...prev,
-      projects: prev.projects.filter((_, i) => i !== idx),
-    }));
-    if (editingIndex === idx) setEditingIndex(null);
-    showToast(`پروژه «${name}» حذف شد.`);
+    setConfirmState({
+      title: 'حذف پروژه',
+      description: `آیا از حذف پروژه «${name}» مطمئن هستید؟ این عمل در حالت محلی قابل بازگشت نیست تا زمانی که از نسخه پشتیبان استفاده کنید.`,
+      confirmLabel: 'بله، حذف شود',
+      onConfirm: () => {
+        updateContent((prev) => ({
+          ...prev,
+          projects: prev.projects.filter((_, i) => i !== idx),
+        }));
+        if (editingIndex === idx) setEditingIndex(null);
+        setConfirmState(null);
+        showToast(`پروژه «${name}» حذف شد.`);
+      },
+    });
   };
 
   const updateProjectField = <K extends keyof ProjectItem>(
@@ -434,16 +437,23 @@ export const AdminPage: React.FC = () => {
     showToast('در Supabase Storage با موفقیت آپلود شد.');
   };
 
-  const deleteLead = async (id: string) => {
+  const deleteLead = (id: string) => {
     if (!supabase) return;
-    if (!window.confirm('آیا از حذف این پیام مشتری مطمئن هستید؟')) return;
-    const { error } = await supabase.from('project_inquiries').delete().eq('id', id);
-    if (error) {
-      showToast(`خطا در حذف: ${error.message}`, 'err');
-      return;
-    }
-    setInquiries((prev) => prev.filter((x) => x.id !== id));
-    showToast('پیام حذف شد.');
+    setConfirmState({
+      title: 'حذف پیام مشتری',
+      description: 'آیا از حذف دائمی این درخواست از پایگاه داده Supabase مطمئن هستید؟',
+      confirmLabel: 'حذف دائمی',
+      onConfirm: async () => {
+        setConfirmState(null);
+        const { error } = await supabase!.from('project_inquiries').delete().eq('id', id);
+        if (error) {
+          showToast(`خطا در حذف: ${error.message}`, 'err');
+          return;
+        }
+        setInquiries((prev) => prev.filter((x) => x.id !== id));
+        showToast('پیام حذف شد.');
+      },
+    });
   };
 
   // Filtered Projects
@@ -451,10 +461,15 @@ export const AdminPage: React.FC = () => {
     return content.projects
       .map((p, realIdx) => ({ p, realIdx }))
       .filter(({ p }) => {
-        if (projectYearFilter !== 'همه' && String(p.year) !== projectYearFilter) return false;
+        if (
+          projectYearFilter.trim() &&
+          !String(p.year).toLowerCase().includes(projectYearFilter.trim().toLowerCase())
+        ) {
+          return false;
+        }
         if (
           projectSearch.trim() &&
-          !`${p.title} ${p.category} ${p.style} ${p.year}`
+          !`${p.title} ${p.category} ${p.style} ${p.year} ${p.areaSqm}`
             .toLowerCase()
             .includes(projectSearch.trim().toLowerCase())
         ) {
@@ -861,7 +876,7 @@ export const AdminPage: React.FC = () => {
                         <div className="p-3">
                           <div className="truncate text-xs font-bold text-ivory">{p.title}</div>
                           <div className="mt-0.5 text-[10px] text-concrete">
-                            سال {p.year} · {p.areaSqm} م²
+                            سال {p.year} · {String(p.areaSqm).includes('متر') ? p.areaSqm : `${p.areaSqm} م²`}
                           </div>
                         </div>
                       </button>
@@ -889,17 +904,14 @@ export const AdminPage: React.FC = () => {
                         className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] py-2 pr-9 pl-3 text-xs text-ivory outline-none focus:border-gold"
                       />
                     </div>
-                    <select
+                    <input
+                      type="text"
                       value={projectYearFilter}
                       onChange={(e) => setProjectYearFilter(e.target.value)}
-                      className="rounded-xl border border-charcoal-border bg-[#0E1013] px-3 py-2 text-xs text-ivory outline-none focus:border-gold"
-                    >
-                      {['همه', '1405', '1404', '1403', '1402', '1401', '1400'].map((y) => (
-                        <option key={y} value={y}>
-                          سال: {y}
-                        </option>
-                      ))}
-                    </select>
+                      placeholder="فیلتر سال (مثلاً 1404)..."
+                      aria-label="فیلتر سال پروژه"
+                      className="w-40 rounded-xl border border-charcoal-border bg-[#0E1013] px-3 py-2 text-xs text-ivory outline-none focus:border-gold"
+                    />
                   </div>
                   <button onClick={addNewProject} className="btn-gold px-5 py-2.5 text-xs">
                     <Plus className="h-4 w-4" />
@@ -934,7 +946,8 @@ export const AdminPage: React.FC = () => {
                           <span>{p.style}</span>
                           <span>·</span>
                           <span className="inline-flex items-center gap-1 tabular-nums">
-                            <Maximize2 className="h-3 w-3" /> {p.areaSqm} م²
+                            <Maximize2 className="h-3 w-3" />{' '}
+                            {String(p.areaSqm).includes('متر') ? p.areaSqm : `${p.areaSqm} م²`}
                           </span>
                           <span>·</span>
                           <span>{(p.renderImages?.length ?? 0) + 1} عکس</span>
@@ -1135,14 +1148,18 @@ export const AdminPage: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-[11px] text-concrete">دسته‌بندی</label>
-                        <select
-                          value={editingProject.category}
+                        <label htmlFor="edit-cat" className="mb-1 block text-[11px] text-concrete">دسته‌بندی</label>
+                        <input
+                          id="edit-cat"
+                          type="text"
+                          list="admin-cat-list"
+                          value={String(editingProject.category)}
                           onChange={(e) =>
-                            updateProjectField(editingIndex, 'category', e.target.value as ProjectCategory)
+                            updateProjectField(editingIndex, 'category', e.target.value)
                           }
-                          className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] px-3 py-2.5 text-xs text-ivory outline-none focus:border-gold"
-                        >
+                          className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] px-3.5 py-2.5 text-xs text-ivory outline-none focus:border-gold"
+                        />
+                        <datalist id="admin-cat-list">
                           {[
                             'طراحی داخلی مسکونی',
                             'طراحی آپارتمان مدرن',
@@ -1153,20 +1170,24 @@ export const AdminPage: React.FC = () => {
                             'طراحی رستوران و کافه',
                             'طراحی اداری',
                           ].map((c) => (
-                            <option key={c}>{c}</option>
+                            <option key={c} value={c} />
                           ))}
-                        </select>
+                        </datalist>
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-[11px] text-concrete">سبک طراحی</label>
-                        <select
-                          value={editingProject.style}
+                        <label htmlFor="edit-style" className="mb-1 block text-[11px] text-concrete">سبک طراحی</label>
+                        <input
+                          id="edit-style"
+                          type="text"
+                          list="admin-style-list"
+                          value={String(editingProject.style)}
                           onChange={(e) =>
-                            updateProjectField(editingIndex, 'style', e.target.value as DesignStyle)
+                            updateProjectField(editingIndex, 'style', e.target.value)
                           }
-                          className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] px-3 py-2.5 text-xs text-ivory outline-none focus:border-gold"
-                        >
+                          className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] px-3.5 py-2.5 text-xs text-ivory outline-none focus:border-gold"
+                        />
+                        <datalist id="admin-style-list">
                           {[
                             'مدرن لوکس',
                             'مینیمال گرم',
@@ -1177,64 +1198,71 @@ export const AdminPage: React.FC = () => {
                             'مدیترانه‌ای',
                             'صنعتی مدرن',
                           ].map((s) => (
-                            <option key={s}>{s}</option>
+                            <option key={s} value={s} />
                           ))}
-                        </select>
+                        </datalist>
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-[11px] text-concrete">متراژ (مترمربع)</label>
+                        <label htmlFor="edit-area" className="mb-1 block text-[11px] text-concrete">متراژ</label>
                         <input
-                          type="number"
-                          value={editingProject.areaSqm}
+                          id="edit-area"
+                          type="text"
+                          value={String(editingProject.areaSqm)}
                           onChange={(e) =>
-                            updateProjectField(editingIndex, 'areaSqm', Number(e.target.value) || 0)
+                            updateProjectField(editingIndex, 'areaSqm', e.target.value)
                           }
+                          placeholder="مثلاً 240 یا ۲۴۰ مترمربع"
                           className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] px-3.5 py-2.5 text-xs text-ivory outline-none focus:border-gold"
                         />
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-[11px] text-concrete">سال طراحی (۱۴۰۰–۱۴۰۵)</label>
-                        <select
+                        <label htmlFor="edit-year" className="mb-1 block text-[11px] text-concrete">سال طراحی</label>
+                        <input
+                          id="edit-year"
+                          type="text"
                           value={String(editingProject.year)}
                           onChange={(e) =>
-                            updateProjectField(editingIndex, 'year', Number(e.target.value))
+                            updateProjectField(editingIndex, 'year', e.target.value)
                           }
-                          className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] px-3 py-2.5 text-xs text-ivory outline-none focus:border-gold"
-                        >
-                          {['1405', '1404', '1403', '1402', '1401', '1400'].map((y) => (
-                            <option key={y} value={y}>
-                              {y}
-                            </option>
-                          ))}
-                        </select>
+                          placeholder="مثلاً 1404 یا ۱۴۰۵"
+                          className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] px-3.5 py-2.5 text-xs text-ivory outline-none focus:border-gold"
+                        />
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-[11px] text-concrete">کاربری</label>
-                        <select
-                          value={editingProject.domain}
+                        <label htmlFor="edit-domain" className="mb-1 block text-[11px] text-concrete">کاربری</label>
+                        <input
+                          id="edit-domain"
+                          type="text"
+                          list="admin-domain-list"
+                          value={String(editingProject.domain)}
                           onChange={(e) =>
-                            updateProjectField(editingIndex, 'domain', e.target.value as ProjectDomain)
+                            updateProjectField(editingIndex, 'domain', e.target.value)
                           }
-                          className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] px-3 py-2.5 text-xs text-ivory outline-none focus:border-gold"
-                        >
+                          className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] px-3.5 py-2.5 text-xs text-ivory outline-none focus:border-gold"
+                        />
+                        <datalist id="admin-domain-list">
                           {['مسکونی', 'ویلایی', 'تجاری', 'اداری'].map((d) => (
-                            <option key={d}>{d}</option>
+                            <option key={d} value={d} />
                           ))}
-                        </select>
+                        </datalist>
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-[11px] text-concrete">نوع فضا</label>
-                        <select
-                          value={editingProject.roomType}
+                        <label htmlFor="edit-room" className="mb-1 block text-[11px] text-concrete">نوع فضا</label>
+                        <input
+                          id="edit-room"
+                          type="text"
+                          list="admin-room-list"
+                          value={String(editingProject.roomType)}
                           onChange={(e) =>
-                            updateProjectField(editingIndex, 'roomType', e.target.value as RoomType)
+                            updateProjectField(editingIndex, 'roomType', e.target.value)
                           }
-                          className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] px-3 py-2.5 text-xs text-ivory outline-none focus:border-gold"
-                        >
+                          className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] px-3.5 py-2.5 text-xs text-ivory outline-none focus:border-gold"
+                        />
+                        <datalist id="admin-room-list">
                           {[
                             'نشیمن و پذیرایی',
                             'آشپزخانه و ناهارخوری',
@@ -1244,14 +1272,29 @@ export const AdminPage: React.FC = () => {
                             'رستوران و کافه',
                             'فروشگاه و گالری',
                           ].map((r) => (
-                            <option key={r}>{r}</option>
+                            <option key={r} value={r} />
                           ))}
-                        </select>
+                        </datalist>
                       </div>
 
                       <div className="sm:col-span-2">
-                        <label className="mb-1 block text-[11px] text-concrete">معرفی کوتاه (کارت گالری)</label>
+                        <label htmlFor="edit-duration" className="mb-1 block text-[11px] text-concrete">مدت زمان طراحی / اجرا</label>
+                        <input
+                          id="edit-duration"
+                          type="text"
+                          value={String(editingProject.durationWeeks)}
+                          onChange={(e) =>
+                            updateProjectField(editingIndex, 'durationWeeks', e.target.value)
+                          }
+                          placeholder="مثلاً ۶ هفته یا ۲ ماه"
+                          className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] px-3.5 py-2.5 text-xs text-ivory outline-none focus:border-gold"
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label htmlFor="edit-short-desc" className="mb-1 block text-[11px] text-concrete">معرفی کوتاه (کارت گالری)</label>
                         <textarea
+                          id="edit-short-desc"
                           rows={2}
                           value={editingProject.shortDescription}
                           onChange={(e) =>
@@ -1262,8 +1305,9 @@ export const AdminPage: React.FC = () => {
                       </div>
 
                       <div className="sm:col-span-2">
-                        <label className="mb-1 block text-[11px] text-concrete">کانسپت طراحی</label>
+                        <label htmlFor="edit-concept" className="mb-1 block text-[11px] text-concrete">کانسپت طراحی</label>
                         <textarea
+                          id="edit-concept"
                           rows={3}
                           value={editingProject.concept}
                           onChange={(e) => updateProjectField(editingIndex, 'concept', e.target.value)}
@@ -1272,8 +1316,22 @@ export const AdminPage: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-[11px] text-concrete">انتخاب متریال</label>
+                        <label htmlFor="edit-spatial" className="mb-1 block text-[11px] text-concrete">سازماندهی فضایی</label>
                         <textarea
+                          id="edit-spatial"
+                          rows={3}
+                          value={editingProject.spatialOrganization}
+                          onChange={(e) =>
+                            updateProjectField(editingIndex, 'spatialOrganization', e.target.value)
+                          }
+                          className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] px-3.5 py-2.5 text-xs leading-6 text-ivory outline-none focus:border-gold"
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="edit-material" className="mb-1 block text-[11px] text-concrete">انتخاب متریال</label>
+                        <textarea
+                          id="edit-material"
                           rows={3}
                           value={editingProject.materialSelection}
                           onChange={(e) =>
@@ -1284,12 +1342,39 @@ export const AdminPage: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-[11px] text-concrete">استراتژی نورپردازی</label>
+                        <label htmlFor="edit-lighting" className="mb-1 block text-[11px] text-concrete">استراتژی نورپردازی</label>
                         <textarea
+                          id="edit-lighting"
                           rows={3}
                           value={editingProject.lightingStrategy}
                           onChange={(e) =>
                             updateProjectField(editingIndex, 'lightingStrategy', e.target.value)
+                          }
+                          className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] px-3.5 py-2.5 text-xs leading-6 text-ivory outline-none focus:border-gold"
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="edit-furniture" className="mb-1 block text-[11px] text-concrete">انتخاب مبلمان</label>
+                        <textarea
+                          id="edit-furniture"
+                          rows={3}
+                          value={editingProject.furnitureSelection}
+                          onChange={(e) =>
+                            updateProjectField(editingIndex, 'furnitureSelection', e.target.value)
+                          }
+                          className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] px-3.5 py-2.5 text-xs leading-6 text-ivory outline-none focus:border-gold"
+                        />
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <label htmlFor="edit-color-psych" className="mb-1 block text-[11px] text-concrete">روانشناسی رنگ</label>
+                        <textarea
+                          id="edit-color-psych"
+                          rows={2}
+                          value={editingProject.colorPsychology}
+                          onChange={(e) =>
+                            updateProjectField(editingIndex, 'colorPsychology', e.target.value)
                           }
                           className="w-full rounded-xl border border-charcoal-border bg-[#0E1013] px-3.5 py-2.5 text-xs leading-6 text-ivory outline-none focus:border-gold"
                         />
@@ -1505,7 +1590,7 @@ export const AdminPage: React.FC = () => {
                     <Inbox className="mx-auto mb-3 h-9 w-9 text-concrete/60" />
                     <p className="text-sm font-bold text-ivory">هنوز درخواستی ثبت نشده است.</p>
                     <p className="mt-1 text-xs text-concrete">
-                      هر مشتری که فرم «درباره و تماس» را تکمیل کند، اطلاعاتش فوراً اینجا نمایش داده می‌شود.
+                      فرم ثبت سفارش از صفحه عمومی برداشته شده و سفارش‌های جدید مستقیماً به واتساپ هدایت می‌شوند؛ پیام‌های قبلی در صورت وجود اینجا نمایش داده می‌شوند.
                     </p>
                   </div>
                 ) : (
@@ -1841,11 +1926,18 @@ export const AdminPage: React.FC = () => {
                     />
                   </div>
                   <button
-                    onClick={() => {
-                      if (!window.confirm('تمام تغییرات محلی به حالت پیش‌فرض بازگردانی شود؟')) return;
-                      resetContent();
-                      showToast('تنظیمات به حالت پیش‌فرض بازنشانی شد.');
-                    }}
+                    onClick={() =>
+                      setConfirmState({
+                        title: 'بازنشانی کامل تنظیمات',
+                        description: 'تمام تغییرات محلی ذخیره شده به حالت پیش‌فرض اولیه بازگردانده می‌شوند.',
+                        confirmLabel: 'بازنشانی',
+                        onConfirm: () => {
+                          resetContent();
+                          setConfirmState(null);
+                          showToast('تنظیمات به حالت پیش‌فرض بازنشانی شد.');
+                        },
+                      })
+                    }
                     className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-red-500/40 bg-red-500/10 py-2.5 text-xs font-semibold text-red-300 hover:bg-red-500/20"
                   >
                     <RotateCcw className="h-3.5 w-3.5" /> بازنشانی به پیش‌فرض
@@ -1872,6 +1964,15 @@ git push origin main`}</pre>
           </div>
         </main>
       </div>
+      <ConfirmDialog
+        open={Boolean(confirmState)}
+        title={confirmState?.title ?? ''}
+        description={confirmState?.description ?? ''}
+        confirmLabel={confirmState?.confirmLabel}
+        danger
+        onConfirm={() => confirmState?.onConfirm()}
+        onCancel={() => setConfirmState(null)}
+      />
     </div>
   );
 };

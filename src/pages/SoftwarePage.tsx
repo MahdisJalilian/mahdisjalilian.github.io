@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, ArrowLeft, Cpu } from 'lucide-react';
 import { SOFTWARE_TOOLS } from '../data/software';
 import { SoftwareBadgeIcon } from '../components/SoftwareLogos';
+import { resolveSafeImage } from '../utils/resolveImage';
 
 export const SoftwarePage: React.FC = () => {
   return (
@@ -64,8 +65,9 @@ export const SoftwarePage: React.FC = () => {
                 <div className={`lg:col-span-6 ${isReverse ? 'lg:order-1' : ''}`}>
                   <div className="overflow-hidden rounded-xl border border-charcoal-border bg-charcoal-deep">
                     <img
-                      src={tool.outputImage}
+                      src={resolveSafeImage(tool.outputImage)}
                       alt={tool.outputLabel}
+                      loading="lazy"
                       className="aspect-[16/10] w-full object-cover"
                     />
                     <div className="flex items-center justify-between border-t border-charcoal-border px-4 py-3 text-xs text-concrete">

@@ -1,29 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="mjGold" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#EAD2A8" />
-      <stop offset="50%" stop-color="#C5A16B" />
-      <stop offset="100%" stop-color="#9A7643" />
-    </linearGradient>
-    <linearGradient id="mjGoldSoft" x1="14" y1="54" x2="50" y2="10" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#C5A16B" stop-opacity="0.65" />
-      <stop offset="100%" stop-color="#EAD2A8" stop-opacity="0.95" />
+    <linearGradient id="mjGold" x1="32" y1="11" x2="54" y2="55" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E6CC9F" />
+      <stop offset="55%" stop-color="#C5A16B" />
+      <stop offset="100%" stop-color="#A27C44" />
     </linearGradient>
   </defs>
 
   <!-- Refined dark architectural backing tile for favicon clarity -->
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#17191C" stroke="url(#mjGold)" stroke-width="1.8" />
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#17191C" stroke="url(#mjGold)" stroke-width="1.6" />
 
-  <!-- Subtle inner drafting corner ticks -->
-  <path d="M12 18V12H18M46 12H52V18M52 46V52H46M18 52H12V46" stroke="url(#mjGoldSoft)" stroke-width="1.2" stroke-linecap="square" opacity="0.55" />
-
-  <!-- Architectural Portal Arch + Cantilevered Baseline -->
-  <path d="M16 47V25L24 19L32 30L40 19L48 25V47" stroke="url(#mjGold)" stroke-width="2.6" stroke-linejoin="miter" stroke-linecap="square" />
-
-  <!-- Central MJ Monogram Vertical Spine & J Architectural Hook -->
-  <path d="M32 14V45C32 49 28.5 51 24.5 49.5" stroke="url(#mjGold)" stroke-width="2.2" stroke-linecap="square" />
-
-  <!-- Minimalist fine architectural horizontal elevation accent -->
-  <line x1="14" y1="47" x2="50" y2="47" stroke="url(#mjGoldSoft)" stroke-width="1.6" />
-  <circle cx="32" cy="12" r="1.8" fill="#EAD2A8" />
+  <!-- Japandi Curve & Plinth Mark (Logo #05) -->
+  <g transform="translate(32 32) scale(0.84) translate(-32 -33)">
+    <path d="M14 52V14H28V52H14Z" fill="#F3F0E9" />
+    <path d="M32 52V30C32 19.5 40.5 11 51 11V52H32Z" fill="url(#mjGold)" />
+    <path d="M38 52V36C38 29.4 43.4 24 50 24" stroke="#17191C" stroke-width="2.4" stroke-linecap="square" />
+    <rect x="10" y="52" width="44" height="3.2" fill="url(#mjGold)" />
+    <circle cx="21" cy="24" r="3" fill="url(#mjGold)" />
+  </g>
 </svg>

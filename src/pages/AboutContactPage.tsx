@@ -13,17 +13,19 @@ import {
 } from 'lucide-react';
 import { SOFTWARE_TOOLS } from '../data/software';
 import { SoftwareBadgeIcon } from '../components/SoftwareLogos';
-import { OrderInquiryForm } from '../components/OrderInquiryForm';
 import { BrandLogo } from '../components/BrandLogo';
 import { useSiteContent } from '../context/SiteContentContext';
-import { assetUrl } from '../utils/assetUrl';
+import { resolveSafeImage } from '../utils/resolveImage';
+import { normalizeDigitsForPhone } from '../utils/security';
 
 export const AboutContactPage: React.FC = () => {
   const { content } = useSiteContent();
-  const studioImg =
-    content.about.studioImage.startsWith('data:') || content.about.studioImage.startsWith('http')
-      ? content.about.studioImage
-      : assetUrl(content.about.studioImage);
+  const studioImg = resolveSafeImage(content.about.studioImage, 'images/project-office-exec.webp');
+  const waDigits = normalizeDigitsForPhone(content.brand.whatsapp) || '989000000000';
+  const waMessage = encodeURIComponent(
+    `سلام وقت بخیر، برای مشاوره و ثبت سفارش طراحی داخلی در استودیو ${content.brand.designerFullName} پیام می‌دهم.`
+  );
+  const waHref = `https://wa.me/${waDigits}?text=${waMessage}`;
 
   return (
     <div className="min-h-screen bg-charcoal text-ivory">
@@ -43,17 +45,20 @@ export const AboutContactPage: React.FC = () => {
               {content.about.introParagraph}
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a href="#order-form" className="btn-gold px-7 py-3 text-xs">
-                ثبت سفارش و درخواست مشاوره
-              </a>
               <a
-                href={`https://wa.me/${content.brand.whatsapp}`}
+                href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-outline-gold py-3 text-xs"
+                className="btn-gold px-7 py-3 text-xs"
               >
                 <MessageCircle className="h-4 w-4" />
-                <span>گفت‌وگوی سریع در واتساپ</span>
+                <span>ثبت سفارش در واتساپ</span>
+              </a>
+              <a
+                href="#order-whatsapp"
+                className="btn-outline-gold py-3 text-xs"
+              >
+                <span>مشاهده اطلاعات تماس</span>
               </a>
             </div>
             <div className="mt-6 flex items-start gap-2 rounded-lg border border-gold/25 bg-gold/5 p-3.5 text-xs text-ivory/80">
@@ -132,26 +137,84 @@ export const AboutContactPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Contact Info & Order Form Section */}
-      <section id="order-form" className="border-t border-charcoal-border bg-charcoal py-16 lg:py-24">
+      {/* Contact Info & WhatsApp Order Section */}
+      <section id="order-whatsapp" className="border-t border-charcoal-border bg-charcoal py-16 lg:py-24">
         <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <div className="mb-10 max-w-2xl">
             <span className="font-mono text-xs tracking-widest text-gold">
-              CONSULTATION & ORDER INQUIRY
+              DIRECT WHATSAPP ORDER & CONSULTATION
             </span>
             <h2 className="mt-2 text-3xl font-black text-ivory sm:text-4xl">
-              تماس با ما و <span className="text-gold">ثبت سفارش پروژه</span>
+              تماس با ما و <span className="text-gold">ثبت سفارش در واتساپ</span>
             </h2>
             <p className="mt-3 text-sm leading-7 text-concrete">
-              مشخصات پروژه، متراژ و تصاویر الهام‌بخش خود را ارسال کنید تا برآورد هزینه، زمان‌بندی
-              و پیشنهاد اولیه طراحی در اختیار شما قرار گیرد.
+              برای ثبت سفارش طراحی داخلی، دریافت مشاوره و استعلام هزینه، لطفاً به‌طور مستقیم در
+              واتساپ به ما پیام دهید تا در کوتاه‌ترین زمان با شما هماهنگ شود.
             </p>
           </div>
 
           <div className="grid gap-10 lg:grid-cols-12">
-            {/* Inquiry Form */}
+            {/* WhatsApp Order Card (Replaces Order Form) */}
             <div className="lg:col-span-8">
-              <OrderInquiryForm />
+              <div className="relative overflow-hidden rounded-2xl border border-gold/40 bg-gradient-to-bl from-[#1C1F24] via-charcoal-soft to-[#141619] p-8 shadow-editorial sm:p-10">
+                <div className="arch-grid-dark pointer-events-none absolute inset-0 opacity-40" />
+                <div className="relative z-10 flex flex-col gap-7">
+                  <div className="flex flex-wrap items-center gap-4">
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/35 bg-emerald-500/15 text-emerald-400">
+                      <MessageCircle className="h-8 w-8" />
+                    </div>
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-300">
+                        سریع‌ترین روش ثبت سفارش و مشاوره
+                      </span>
+                      <h3 className="mt-2 text-2xl font-black text-ivory sm:text-3xl">
+                        برای سفارش، به واتساپ پیام دهید
+                      </h3>
+                    </div>
+                  </div>
+
+                  <p className="max-w-2xl text-sm leading-8 text-ivory/85">
+                    ثبت سفارش در استودیو {content.brand.designerFullName} به‌صورت مستقیم و بدون فرم
+                    انجام می‌شود. کافیست در واتساپ پیام بدهید و اطلاعات اولیه فضای خود را بفرستید
+                    تا پیشنهاد سبک، زمان‌بندی و برآورد هزینه را دریافت کنید.
+                  </p>
+
+                  <div className="grid gap-3 rounded-xl border border-charcoal-border bg-[#121418]/85 p-5 sm:grid-cols-2">
+                    <div className="text-xs font-bold text-gold sm:col-span-2">
+                      مواردی که می‌توانید در پیام واتساپ ارسال کنید:
+                    </div>
+                    {[
+                      'نوع پروژه (مسکونی، ویلا، آشپزخانه، اداری، تجاری)',
+                      'متراژ تقریبی فضای موردنظر',
+                      'عکس، ویدیو یا نقشه فعلی فضا (در صورت وجود)',
+                      'سبک طراحی دلخواه و بازه زمانی مدنظر',
+                    ].map((tip) => (
+                      <div key={tip} className="flex items-start gap-2 text-xs leading-6 text-concrete">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
+                        <span>{tip}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-4 pt-1">
+                    <a
+                      href={waHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-gold px-8 py-4 text-sm"
+                    >
+                      <MessageCircle className="h-5 w-5" />
+                      <span>ارسال پیام در واتساپ و ثبت سفارش</span>
+                    </a>
+                    <div className="rounded-xl border border-charcoal-border bg-[#121418]/90 px-4 py-2.5 text-right">
+                      <div className="text-[10px] font-medium text-concrete">شماره واتساپ</div>
+                      <div dir="ltr" className="font-mono text-sm font-bold text-gold tabular-nums">
+                        +{waDigits}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Direct Channels & Software Sidebar */}
@@ -213,7 +276,7 @@ export const AboutContactPage: React.FC = () => {
                 </ul>
 
                 <a
-                  href={`https://wa.me/${content.brand.whatsapp}`}
+                  href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-gold mt-7 w-full"

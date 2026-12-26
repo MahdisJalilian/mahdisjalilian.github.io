@@ -17,6 +17,7 @@ import {
 import { useSiteContent } from '../context/SiteContentContext';
 import { ImageLightbox } from '../components/ImageLightbox';
 import { SoftwareBadgeIcon } from '../components/SoftwareLogos';
+import { resolveSafeImage } from '../utils/resolveImage';
 
 export const ProjectDetailPage: React.FC = () => {
   const { content } = useSiteContent();
@@ -38,7 +39,7 @@ export const ProjectDetailPage: React.FC = () => {
       <section className="relative overflow-hidden border-b border-charcoal-border">
         <div className="relative h-[58vh] min-h-[420px] max-h-[640px] w-full overflow-hidden">
           <img
-            src={project.coverImage}
+            src={resolveSafeImage(project.coverImage)}
             alt={project.title}
             className="h-full w-full object-cover"
           />
@@ -85,10 +86,23 @@ export const ProjectDetailPage: React.FC = () => {
         <div className="bg-[#141619]">
           <div className="mx-auto grid max-w-[1440px] grid-cols-2 divide-x divide-x-reverse divide-charcoal-border px-5 sm:px-8 md:grid-cols-4 lg:px-12">
             {[
-              { label: 'متراژ', value: `${project.areaSqm} مترمربع`, icon: Maximize2 },
+              {
+                label: 'متراژ',
+                value: String(project.areaSqm).includes('متر')
+                  ? String(project.areaSqm)
+                  : `${project.areaSqm} مترمربع`,
+                icon: Maximize2,
+              },
               { label: 'سال طراحی', value: String(project.year), icon: Calendar },
-              { label: 'دسته‌بندی', value: project.domain, icon: Compass },
-              { label: 'زمان طراحی', value: `${project.durationWeeks} هفته`, icon: Layers },
+              { label: 'دسته‌بندی', value: String(project.domain), icon: Compass },
+              {
+                label: 'زمان طراحی',
+                value:
+                  typeof project.durationWeeks === 'number' || /^\d+$/.test(String(project.durationWeeks).trim())
+                    ? `${project.durationWeeks} هفته`
+                    : String(project.durationWeeks),
+                icon: Layers,
+              },
             ].map((item) => {
               const Icon = item.icon;
               return (
@@ -132,7 +146,7 @@ export const ProjectDetailPage: React.FC = () => {
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-charcoal">
                   <img
-                    src={img.image}
+                    src={resolveSafeImage(img.image)}
                     alt={img.title}
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -277,11 +291,11 @@ export const ProjectDetailPage: React.FC = () => {
                   {prevProject.title}
                 </div>
                 <div className="text-xs text-concrete">
-                  {prevProject.category} · {prevProject.areaSqm} م²
+                  {prevProject.category} · {String(prevProject.areaSqm).includes('متر') ? prevProject.areaSqm : `${prevProject.areaSqm} م²`}
                 </div>
               </div>
               <img
-                src={prevProject.coverImage}
+                src={resolveSafeImage(prevProject.coverImage)}
                 alt={prevProject.title}
                 className="hidden h-16 w-24 shrink-0 rounded-lg border border-white/10 object-cover sm:block"
               />
@@ -292,7 +306,7 @@ export const ProjectDetailPage: React.FC = () => {
               className="group flex items-center justify-between gap-4 px-6 py-8 text-left transition hover:bg-charcoal-soft/70 sm:px-10 lg:py-10"
             >
               <img
-                src={nextProject.coverImage}
+                src={resolveSafeImage(nextProject.coverImage)}
                 alt={nextProject.title}
                 className="hidden h-16 w-24 shrink-0 rounded-lg border border-white/10 object-cover sm:block"
               />
@@ -305,7 +319,7 @@ export const ProjectDetailPage: React.FC = () => {
                   {nextProject.title}
                 </div>
                 <div className="text-xs text-concrete">
-                  {nextProject.category} · {nextProject.areaSqm} م²
+                  {nextProject.category} · {String(nextProject.areaSqm).includes('متر') ? nextProject.areaSqm : `${nextProject.areaSqm} م²`}
                 </div>
               </div>
             </Link>
@@ -316,7 +330,7 @@ export const ProjectDetailPage: React.FC = () => {
       {lightboxIdx !== null && (
         <ImageLightbox
           images={project.renderImages.map((r) => ({
-            src: r.image,
+            src: resolveSafeImage(r.image),
             title: `${project.title} — ${r.title}`,
             subtitle: `${r.kind} · ${r.camera}`,
             filterCss: r.filterCss,

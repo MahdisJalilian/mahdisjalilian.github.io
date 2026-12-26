@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 
-// Inline mirror tests verifying exact security invariants used by Vite middleware & forms
 function isValidWebpBuffer(buf) {
   if (buf.length < 12) return false;
   return (
@@ -43,15 +44,21 @@ function isAllowedOrigin(origin, host) {
   }
 }
 
+function walkFiles(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkFiles(full));
+    else out.push(full);
+  }
+  return out;
+}
+
 test('WebP magic byte validator accepts valid RIFF/WEBP and rejects spoofed files', () => {
   const valid = Buffer.from('RIFF\x24\x00\x00\x00WEBPVP8 ', 'latin1');
   assert.equal(isValidWebpBuffer(valid), true);
-
-  const fakeHtml = Buffer.from('<html><script>alert(1)</script></html>', 'utf8');
-  assert.equal(isValidWebpBuffer(fakeHtml), false);
-
-  const pngHeader = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
-  assert.equal(isValidWebpBuffer(pngHeader), false);
+  assert.equal(isValidWebpBuffer(Buffer.from('<html><script>alert(1)</script></html>', 'utf8')), false);
+  assert.equal(isValidWebpBuffer(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])), false);
 });
 
 test('sanitizeFilename strips path traversal and unsafe characters', () => {
@@ -73,4 +80,45 @@ test('isAllowedOrigin blocks cross-origin CSRF requests to local Vite save API',
   assert.equal(isAllowedOrigin('http://127.0.0.1:5173', 'localhost:5173'), true);
   assert.equal(isAllowedOrigin('https://evil.example.com', 'localhost:5173'), false);
   assert.equal(isAllowedOrigin('not-a-url', 'localhost:5173'), false);
+});
+
+test('src/ contains no dangerous sinks or hardcoded database credentials', () => {
+  const srcFiles = walkFiles('src').filter((f) => /\.(ts|tsx|js|jsx)$/.test(f));
+  const forbidden = [
+    /dangerouslySetInnerHTML/,
+    /\.innerHTML\s*=/,
+    /\beval\s*\(/,
+    /new\s+Function\s*\(/,
+    /service_role/i,
+    /postgresql:\/\/postgres\./,
+    /sb_secret_/,
+  ];
+  for (const file of srcFiles) {
+    const content = fs.readFileSync(file, 'utf8');
+    for (const pattern of forbidden) {
+      assert.equal(pattern.test(content), false, `Forbidden pattern ${pattern} found in ${file}`);
+    }
+  }
+});
+
+test('dist/ contains security meta headers, SEO assets, and no leaked secrets', () => {
+  assert.equal(fs.existsSync('dist/index.html'), true);
+  assert.equal(fs.existsSync('dist/robots.txt'), true);
+  assert.equal(fs.existsSync('dist/sitemap.xml'), true);
+  assert.equal(fs.existsSync('dist/favicon.svg'), true);
+  assert.equal(fs.existsSync('dist/404.html'), true);
+
+  const html = fs.readFileSync('dist/index.html', 'utf8');
+  assert.match(html, /Content-Security-Policy/);
+  assert.match(html, /strict-origin-when-cross-origin/);
+  assert.match(html, /application\/ld\+json/);
+  assert.doesNotMatch(html, /frame-ancestors/, 'frame-ancestors must not appear in meta CSP');
+
+  const jsFiles = walkFiles('dist/assets').filter((f) => f.endsWith('.js'));
+  for (const file of jsFiles) {
+    const text = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /postgresql:\/\/postgres\./, `Postgres URL leaked in ${file}`);
+    assert.doesNotMatch(text, /sb_secret_[A-Za-z0-9_-]{8,}/, `Secret key leaked in ${file}`);
+    assert.doesNotMatch(text, /service_role["']?\s*[:=]/i, `service_role credential leaked in ${file}`);
+  }
 });

@@ -20,10 +20,7 @@ import { SoftwareBadgeIcon } from '../components/SoftwareLogos';
 import { SmartImage } from '../components/Skeleton';
 import { useSiteContent } from '../context/SiteContentContext';
 import { assetUrl } from '../utils/assetUrl';
-
-function resolveImg(raw: string): string {
-  return raw.startsWith('data:') || raw.startsWith('http') ? raw : assetUrl(raw);
-}
+import { resolveSafeImage as resolveImg } from '../utils/resolveImage';
 
 export const HomePage: React.FC = () => {
   const { content } = useSiteContent();
@@ -266,7 +263,7 @@ export const HomePage: React.FC = () => {
                     </div>
                     <div className="absolute inset-x-0 bottom-0 p-4 text-right">
                       <span className="text-[10px] font-medium text-gold-light">
-                        {proj.category} · {proj.areaSqm} م²
+                        {proj.category} · {String(proj.areaSqm).includes('متر') ? proj.areaSqm : `${proj.areaSqm} م²`}
                       </span>
                       <h3 className="mt-1 text-sm font-bold text-ivory transition-colors group-hover:text-gold">
                         {proj.title}

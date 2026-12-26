@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { assetUrl } from '../utils/assetUrl';
+import React, { useState, useEffect } from 'react';
+import { resolveSafeImage } from '../utils/resolveImage';
 
 interface SkeletonBoxProps {
   className?: string;
@@ -37,23 +37,45 @@ export const SmartImage: React.FC<SmartImageProps> = ({
   ...rest
 }) => {
   const [loaded, setLoaded] = useState(false);
-  const resolved = src.startsWith('http') || src.startsWith('data:') ? src : assetUrl(src);
+  const [failed, setFailed] = useState(false);
+  const resolved = resolveSafeImage(src, './my-projects/01-project-living-luxury/cover.webp');
+
+  useEffect(() => {
+    setLoaded(false);
+    setFailed(false);
+  }, [resolved]);
 
   return (
     <div className={`relative h-full w-full overflow-hidden ${wrapperClassName}`}>
-      {!loaded && (
+      {!loaded && !failed && (
         <SkeletonBox tone={tone} className="absolute inset-0 h-full w-full rounded-none" />
       )}
-      <img
-        src={resolved}
-        alt={alt}
-        onLoad={() => setLoaded(true)}
-        className={`${className} transition-opacity duration-500 ${
-          loaded ? 'opacity-100' : 'opacity-0'
-        }`}
-        style={style}
-        {...rest}
-      />
+      {failed ? (
+        <div
+          role="img"
+          aria-label={alt}
+          className={`flex h-full w-full items-center justify-center p-4 text-center text-xs ${
+            tone === 'light' ? 'bg-ivory-soft text-charcoal/60' : 'bg-charcoal-deep text-concrete'
+          }`}
+        >
+          تصویر در دسترس نیست
+        </div>
+      ) : (
+        <img
+          src={resolved}
+          alt={alt}
+          onLoad={() => setLoaded(true)}
+          onError={() => {
+            setLoaded(true);
+            setFailed(true);
+          }}
+          className={`${className} transition-opacity duration-500 ${
+            loaded ? 'opacity-100' : 'opacity-0'
+          }`}
+          style={style}
+          {...rest}
+        />
+      )}
     </div>
   );
 };

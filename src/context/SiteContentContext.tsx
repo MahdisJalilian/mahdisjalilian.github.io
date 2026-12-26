@@ -3,6 +3,34 @@ import { ProjectItem, PalettePreset } from '../types/studio';
 import { PROJECTS as DEFAULT_PROJECTS } from '../data/projects';
 import { PALETTE_PRESETS as DEFAULT_PALETTES } from '../data/palettes';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { sanitizeSafeImageUrl } from '../utils/security';
+
+function sanitizeContentImages(data: SiteContentData): SiteContentData {
+  return {
+    ...data,
+    home: {
+      ...data.home,
+      bannerImage: sanitizeSafeImageUrl(data.home.bannerImage) || DEFAULT_SITE_CONTENT.home.bannerImage,
+      triptych3dImage: sanitizeSafeImageUrl(data.home.triptych3dImage) || DEFAULT_SITE_CONTENT.home.triptych3dImage,
+      heroSlides: data.home.heroSlides.map((s) => ({
+        ...s,
+        image: sanitizeSafeImageUrl(s.image) || './my-projects/01-project-living-luxury/cover.webp',
+      })),
+    },
+    about: {
+      ...data.about,
+      studioImage: sanitizeSafeImageUrl(data.about.studioImage) || DEFAULT_SITE_CONTENT.about.studioImage,
+    },
+    projects: data.projects.map((p) => ({
+      ...p,
+      coverImage: sanitizeSafeImageUrl(p.coverImage) || './my-projects/01-project-living-luxury/cover.webp',
+      renderImages: (p.renderImages ?? []).map((r) => ({
+        ...r,
+        image: sanitizeSafeImageUrl(r.image) || './my-projects/01-project-living-luxury/cover.webp',
+      })),
+    })),
+  };
+}
 
 export interface HeroSlide {
   id: string;
@@ -190,7 +218,7 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as Partial<SiteContentData>;
-        return {
+        return sanitizeContentImages({
           ...DEFAULT_SITE_CONTENT,
           ...parsed,
           brand: { ...DEFAULT_SITE_CONTENT.brand, ...(parsed.brand ?? {}) },
@@ -199,10 +227,10 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
           about: { ...DEFAULT_SITE_CONTENT.about, ...(parsed.about ?? {}) },
           projects: Array.isArray(parsed.projects) && parsed.projects.length > 0 ? parsed.projects : DEFAULT_PROJECTS,
           palettes: Array.isArray(parsed.palettes) && parsed.palettes.length > 0 ? parsed.palettes : DEFAULT_PALETTES,
-        };
+        });
       }
-    } catch {
-      // Fallback safely to defaults if localStorage is corrupt
+    } catch (err) {
+      console.warn('Could not parse saved studio content; falling back to defaults.', err);
     }
     return DEFAULT_SITE_CONTENT;
   });
@@ -221,16 +249,18 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       .then(({ data, error }) => {
         if (!active || error || !data?.data) return;
         const remote = data.data as Partial<SiteContentData>;
-        setContent((prev) => ({
-          ...prev,
-          ...remote,
-          brand: { ...prev.brand, ...(remote.brand ?? {}) },
-          theme: { ...prev.theme, ...(remote.theme ?? {}) },
-          home: { ...prev.home, ...(remote.home ?? {}) },
-          about: { ...prev.about, ...(remote.about ?? {}) },
-          projects: Array.isArray(remote.projects) && remote.projects.length > 0 ? remote.projects : prev.projects,
-          palettes: Array.isArray(remote.palettes) && remote.palettes.length > 0 ? remote.palettes : prev.palettes,
-        }));
+        setContent((prev) =>
+          sanitizeContentImages({
+            ...prev,
+            ...remote,
+            brand: { ...prev.brand, ...(remote.brand ?? {}) },
+            theme: { ...prev.theme, ...(remote.theme ?? {}) },
+            home: { ...prev.home, ...(remote.home ?? {}) },
+            about: { ...prev.about, ...(remote.about ?? {}) },
+            projects: Array.isArray(remote.projects) && remote.projects.length > 0 ? remote.projects : prev.projects,
+            palettes: Array.isArray(remote.palettes) && remote.palettes.length > 0 ? remote.palettes : prev.palettes,
+          })
+        );
       });
     return () => {
       active = false;
@@ -256,8 +286,8 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
       setLastSavedAt(
         new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
       );
-    } catch {
-      // Ignore quota errors gracefully
+    } catch (err) {
+      console.warn('Could not persist studio content to localStorage.', err);
     }
   }, [content]);
 
@@ -291,16 +321,18 @@ export const SiteContentProvider: React.FC<{ children: React.ReactNode }> = ({ c
     try {
       const parsed = JSON.parse(raw) as Partial<SiteContentData>;
       if (!parsed.brand || !parsed.home) return false;
-      setContent({
-        ...DEFAULT_SITE_CONTENT,
-        ...parsed,
-        brand: { ...DEFAULT_SITE_CONTENT.brand, ...parsed.brand },
-        theme: { ...DEFAULT_SITE_CONTENT.theme, ...(parsed.theme ?? {}) },
-        home: { ...DEFAULT_SITE_CONTENT.home, ...parsed.home },
-        about: { ...DEFAULT_SITE_CONTENT.about, ...(parsed.about ?? {}) },
-        projects: Array.isArray(parsed.projects) ? parsed.projects : DEFAULT_PROJECTS,
-        palettes: Array.isArray(parsed.palettes) ? parsed.palettes : DEFAULT_PALETTES,
-      });
+      setContent(
+        sanitizeContentImages({
+          ...DEFAULT_SITE_CONTENT,
+          ...parsed,
+          brand: { ...DEFAULT_SITE_CONTENT.brand, ...parsed.brand },
+          theme: { ...DEFAULT_SITE_CONTENT.theme, ...(parsed.theme ?? {}) },
+          home: { ...DEFAULT_SITE_CONTENT.home, ...parsed.home },
+          about: { ...DEFAULT_SITE_CONTENT.about, ...(parsed.about ?? {}) },
+          projects: Array.isArray(parsed.projects) && parsed.projects.length > 0 ? parsed.projects : DEFAULT_PROJECTS,
+          palettes: Array.isArray(parsed.palettes) && parsed.palettes.length > 0 ? parsed.palettes : DEFAULT_PALETTES,
+        })
+      );
       return true;
     } catch {
       return false;
