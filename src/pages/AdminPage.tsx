@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import {
   LayoutDashboard,
+  BarChart3,
   FileText,
   FolderKanban,
   Newspaper,
@@ -26,6 +27,7 @@ import { supabase } from '../lib/supabase';
 import { useCms } from '../context/CmsContext';
 import { BrandLogo } from '../components/BrandLogo';
 import { AdminDashboard } from '../components/admin/AdminDashboard';
+import { AdminAnalytics } from '../components/admin/AdminAnalytics';
 import { AdminPagesEditor } from '../components/admin/AdminPagesEditor';
 import { AdminProjectsEditor } from '../components/admin/AdminProjectsEditor';
 import { AdminBlogEditor } from '../components/admin/AdminBlogEditor';
@@ -42,6 +44,7 @@ import {
 
 type TabId =
   | 'dashboard'
+  | 'analytics'
   | 'pages'
   | 'projects'
   | 'blog'
@@ -58,7 +61,10 @@ const TAB_GROUPS: {
 }[] = [
   {
     group: 'مرکز مدیریت',
-    items: [{ id: 'dashboard', label: 'داشبورد', icon: LayoutDashboard }],
+    items: [
+      { id: 'dashboard', label: 'داشبورد', icon: LayoutDashboard },
+      { id: 'analytics', label: 'آنالیز و مانیتورینگ', icon: BarChart3 },
+    ],
   },
   {
     group: 'محتوا و انتشار',
@@ -479,6 +485,7 @@ export const AdminPage: React.FC = () => {
             {tab === 'dashboard' && (
               <AdminDashboard onNavigate={navigate} onSeed={handleSeed} seeding={seeding} />
             )}
+            {tab === 'analytics' && <AdminAnalytics onToast={showToast} />}
             {tab === 'pages' && <AdminPagesEditor onToast={showToast} initialPageId={editId} />}
             {tab === 'projects' && <AdminProjectsEditor onToast={showToast} initialEditId={editId} />}
             {tab === 'blog' && <AdminBlogEditor onToast={showToast} initialEditId={editId} />}

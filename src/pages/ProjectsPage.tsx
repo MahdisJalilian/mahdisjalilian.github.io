@@ -19,6 +19,7 @@ import {
 import { useCms } from '../context/CmsContext';
 import { ProjectCardSkeleton, SmartImage } from '../components/Skeleton';
 import { usePageSeo } from '../utils/usePageSeo';
+import { trackEvent } from '../utils/analytics';
 
 export const ProjectsPage: React.FC = () => {
   const { publishedProjects, getPageBySlug } = useCms();
@@ -72,6 +73,13 @@ export const ProjectsPage: React.FC = () => {
     fn();
     setTimeout(() => setIsFiltering(false), 260);
   };
+
+  useEffect(() => {
+    const q = search.trim();
+    if (q.length < 2) return;
+    const t = window.setTimeout(() => trackEvent('search', q), 800);
+    return () => window.clearTimeout(t);
+  }, [search]);
 
   const filtered = useMemo(() => {
     return PROJECTS.filter((p) => {

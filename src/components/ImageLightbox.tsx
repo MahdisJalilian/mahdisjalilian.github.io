@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, ChevronRight, ChevronLeft, ZoomIn, ZoomOut } from 'lucide-react';
+import { trackEvent } from '../utils/analytics';
 
 export interface LightboxImage {
   src: string;
@@ -32,6 +33,10 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
     setZoom(1);
     setIndex((i) => (i + 1) % images.length);
   };
+
+  useEffect(() => {
+    trackEvent('lightbox_open', current?.title || '');
+  }, [current?.title]);
 
   useEffect(() => {
     const previousFocus = document.activeElement as HTMLElement | null;

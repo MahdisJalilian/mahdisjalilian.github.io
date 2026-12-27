@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   FileText,
   FolderKanban,
@@ -11,9 +11,12 @@ import {
   ArrowLeft,
   Activity,
   Sparkles,
+  BarChart3,
 } from 'lucide-react';
 import { useCms } from '../../context/CmsContext';
 import { resolveSafeImage } from '../../utils/resolveImage';
+import { fetchAnalyticsReport } from '../../services/analyticsApi';
+import type { AnalyticsReport } from '../../types/analytics';
 
 interface AdminDashboardProps {
   onNavigate: (tab: string, editId?: string) => void;
@@ -22,7 +25,19 @@ interface AdminDashboardProps {
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, onSeed, seeding }) => {
-  const { pages, projects, posts, media, activity, isCloudConnected, isCloudSeeded } = useCms();
+  const { pages, projects, posts, media, activity, isCloudConnected, isCloudSeeded, userEmail } = useCms();
+  const [miniReport, setMiniReport] = useState<AnalyticsReport | null>(null);
+
+  useEffect(() => {
+    if (!isCloudConnected || !userEmail) return;
+    let active = true;
+    fetchAnalyticsReport(7).then(({ data }) => {
+      if (active && data) setMiniReport(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [isCloudConnected, userEmail]);
 
   const publishedProj = projects.filter((p) => p.status === 'published').length;
   const draftProj = projects.filter((p) => p.status !== 'published').length;
@@ -140,6 +155,53 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, onSe
           <div className="mt-1.5 text-[11px] text-[#77736D]">مدیریت متمرکز تصاویر WebP</div>
         </button>
       </div>
+
+      {/* Live 7-Day Analytics Mini Summary */}
+      {miniReport && (
+        <button
+          type="button"
+          onClick={() => onNavigate('analytics')}
+          className="flex w-full flex-col gap-4 rounded-2xl border border-[#C9BBA7] bg-[#252525] p-5 text-right text-[#F7F6F2] transition hover:border-[#A58B68] sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#A58B68]/20 text-[#C5A16B]">
+              <BarChart3 className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 text-xs font-extrabold">
+                <span>گزارش زنده ۷ روز اخیر</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] text-emerald-300">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                  {miniReport.liveVisitors15m} فعال
+                </span>
+              </div>
+              <div className="mt-1 text-[11px] text-white/65">
+                کلیک کنید تا نمودار روند، منابع، قیف تبدیل و سلامت Core Web Vitals را ببینید.
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-4 gap-4 text-center sm:gap-6">
+            <div>
+              <div className="text-lg font-black text-[#C5A16B] tabular-nums">{miniReport.summary.pageviews}</div>
+              <div className="text-[10px] text-white/60">بازدید</div>
+            </div>
+            <div>
+              <div className="text-lg font-black tabular-nums">{miniReport.summary.visitors}</div>
+              <div className="text-[10px] text-white/60">یکتا</div>
+            </div>
+            <div>
+              <div className="text-lg font-black text-emerald-400 tabular-nums">{miniReport.summary.conversions}</div>
+              <div className="text-[10px] text-white/60">تبدیل</div>
+            </div>
+            <div>
+              <div className={`text-lg font-black tabular-nums ${miniReport.summary.errorCount > 0 ? 'text-red-400' : 'text-white'}`}>
+                {miniReport.summary.errorCount}
+              </div>
+              <div className="text-[10px] text-white/60">خطا</div>
+            </div>
+          </div>
+        </button>
+      )}
 
       {/* Quick Publishing Actions */}
       <div className="flex flex-wrap items-center gap-2.5">

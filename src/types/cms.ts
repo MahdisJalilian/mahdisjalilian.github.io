@@ -43,6 +43,8 @@ export interface CmsSeoDefaults {
   metaDescription: string;
   defaultOgImage: string;
   twitterHandle: string;
+  ga4MeasurementId?: string;
+  clarityProjectId?: string;
 }
 
 export interface CmsSettings {

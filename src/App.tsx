@@ -1,10 +1,15 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { HashRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { SiteContentProvider } from './context/SiteContentContext';
-import { CmsProvider } from './context/CmsContext';
+import { CmsProvider, useCms } from './context/CmsContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { PageSkeleton } from './components/Skeleton';
+import {
+  initAnalyticsListeners,
+  trackRouteChange,
+  loadOptionalExternalAnalytics,
+} from './utils/analytics';
 
 // Route-level code splitting keeps the initial homepage bundle lean and fast
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
@@ -31,11 +36,26 @@ const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default:
 
 const RouteContent: React.FC = () => {
   const { pathname } = useLocation();
+  const { settings } = useCms();
 
   // Support BOTH direct /admin URL and hash #/admin URL (hidden from public nav)
   const windowPath = typeof window !== 'undefined' ? window.location.pathname : '';
   const isDirectAdminPath = /\/admin\/?$/i.test(windowPath);
   const isAdmin = pathname.startsWith('/admin') || isDirectAdminPath;
+
+  useEffect(() => {
+    if (isAdmin) return;
+    initAnalyticsListeners();
+    trackRouteChange(pathname);
+  }, [pathname, isAdmin]);
+
+  useEffect(() => {
+    if (isAdmin) return;
+    loadOptionalExternalAnalytics(
+      settings.seoDefaults.ga4MeasurementId,
+      settings.seoDefaults.clarityProjectId
+    );
+  }, [isAdmin, settings.seoDefaults.ga4MeasurementId, settings.seoDefaults.clarityProjectId]);
 
   if (isAdmin) {
     return (
