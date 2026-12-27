@@ -5,6 +5,7 @@ import {
   FolderKanban,
   Newspaper,
   Image as ImageIcon,
+  Palette,
   Settings,
   Globe,
   History,
@@ -29,6 +30,7 @@ import { AdminPagesEditor } from '../components/admin/AdminPagesEditor';
 import { AdminProjectsEditor } from '../components/admin/AdminProjectsEditor';
 import { AdminBlogEditor } from '../components/admin/AdminBlogEditor';
 import { AdminMediaLibrary } from '../components/admin/AdminMediaLibrary';
+import { AdminPalettesManager } from '../components/admin/AdminPalettesManager';
 import { AdminSettingsSeo } from '../components/admin/AdminSettingsSeo';
 import { AdminRevisionsUsers } from '../components/admin/AdminRevisionsUsers';
 import { usePageSeo } from '../utils/usePageSeo';
@@ -39,6 +41,7 @@ type TabId =
   | 'projects'
   | 'blog'
   | 'media'
+  | 'palettes'
   | 'settings'
   | 'seo'
   | 'revisions'
@@ -59,6 +62,7 @@ const TAB_GROUPS: {
       { id: 'projects', label: 'نمونه‌کارها و پروژه‌ها', icon: FolderKanban },
       { id: 'blog', label: 'وبلاگ و مقالات', icon: Newspaper },
       { id: 'media', label: 'کتابخانه رسانه', icon: ImageIcon },
+      { id: 'palettes', label: 'پالت‌های رنگی', icon: Palette },
     ],
   },
   {
@@ -467,6 +471,7 @@ export const AdminPage: React.FC = () => {
             {tab === 'projects' && <AdminProjectsEditor onToast={showToast} initialEditId={editId} />}
             {tab === 'blog' && <AdminBlogEditor onToast={showToast} initialEditId={editId} />}
             {tab === 'media' && <AdminMediaLibrary onToast={showToast} />}
+            {tab === 'palettes' && <AdminPalettesManager onToast={showToast} />}
             {tab === 'settings' && <AdminSettingsSeo mode="settings" onToast={showToast} />}
             {tab === 'seo' && <AdminSettingsSeo mode="seo" onToast={showToast} />}
             {tab === 'revisions' && <AdminRevisionsUsers mode="revisions" onToast={showToast} />}
