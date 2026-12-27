@@ -5,6 +5,7 @@ import { CmsProvider, useCms } from './context/CmsContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { PageSkeleton } from './components/Skeleton';
+import { AnalyticsConsentBanner } from './components/AnalyticsConsentBanner';
 import {
   initAnalyticsListeners,
   trackRouteChange,
@@ -95,6 +96,7 @@ const RouteContent: React.FC = () => {
           <Route path="*" element={<HomePage />} />
         </Routes>
       </Suspense>
+      <AnalyticsConsentBanner />
     </Layout>
   );
 };

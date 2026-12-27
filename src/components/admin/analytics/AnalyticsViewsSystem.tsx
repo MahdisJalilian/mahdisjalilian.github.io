@@ -22,6 +22,7 @@ import {
   checkTelemetryHealth,
   deleteCustomEvent,
   exportFullReportCsv,
+  exportReportCsv,
   exportReportExcelXml,
   listCustomEvents,
   pruneOldAnalytics,
@@ -232,59 +233,170 @@ export const ViewHealth: React.FC<{
 /* =====================================================================
    16. REPORTS & DATA EXPORT (CSV / Excel XML / Print-to-PDF)
    ===================================================================== */
-export const ViewReports: React.FC<{ report: IntelligenceReport }> = ({ report }) => (
-  <div className="space-y-5">
-    <SectionHeader
-      title="گزارش‌ها و خروجی‌گیری (CSV / Excel / PDF)"
-      subtitle="تمام فایل‌های خروجی مستقیماً از داده‌های واقعی بازه زمانی انتخاب‌شده تولید می‌شوند."
-      generatedAt={report.generatedAt}
-    />
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <button type="button" onClick={() => exportFullReportCsv(report)} className="rounded-2xl border border-[#E8E5DF] bg-white p-5 text-right transition hover:border-[#A58B68]">
-        <Download className="h-5 w-5 text-[#A58B68]" />
-        <div className="mt-3 text-sm font-extrabold text-[#252525]">گزارش کامل (CSV)</div>
-        <div className="mt-1 text-[11px] text-[#77736D]">سازگار با Excel فارسی (UTF-8 BOM)</div>
-      </button>
-      <button
-        type="button"
-        onClick={() =>
-          exportReportExcelXml(
-            'mahdis-pages-report.xls',
-            'Pages',
-            ['مسیر صفحه', 'بازدید', 'کاربر', 'ورود', 'خروج', 'اسکرول %', 'تبدیل'],
-            report.pages.map((p) => [p.path, p.views, p.users, p.entrances, p.exits, p.avg_scroll, p.conversions])
-          )
-        }
-        className="rounded-2xl border border-[#E8E5DF] bg-white p-5 text-right transition hover:border-[#A58B68]"
-      >
-        <FileSpreadsheet className="h-5 w-5 text-emerald-700" />
-        <div className="mt-3 text-sm font-extrabold text-[#252525]">گزارش صفحات (Excel .xls)</div>
-        <div className="mt-1 text-[11px] text-[#77736D]">خروجی SpreadsheetML بومی بدون وابستگی</div>
-      </button>
-      <button
-        type="button"
-        onClick={() =>
-          exportReportExcelXml(
-            'mahdis-images-report.xls',
-            'Images',
-            ['تصویر', 'مبدأ فنی', 'نمایش', 'نشست یکتا', 'کلیک', 'لایت‌باکس', 'زوم'],
-            report.images.map((im) => [im.title || im.media_key, im.origin, im.impressions, im.unique_sessions, im.clicks, im.lightbox_opens, im.zooms])
-          )
-        }
-        className="rounded-2xl border border-[#E8E5DF] bg-white p-5 text-right transition hover:border-[#A58B68]"
-      >
-        <FileSpreadsheet className="h-5 w-5 text-[#252525]" />
-        <div className="mt-3 text-sm font-extrabold text-[#252525]">گزارش تصاویر (Excel .xls)</div>
-        <div className="mt-1 text-[11px] text-[#77736D]">رتبه‌بندی واقعی تصاویر پورتفولیو</div>
-      </button>
-      <button type="button" onClick={() => window.print()} className="rounded-2xl border border-[#C9BBA7] bg-[#FFFBF2] p-5 text-right transition hover:border-[#A58B68]">
-        <Printer className="h-5 w-5 text-[#A58B68]" />
-        <div className="mt-3 text-sm font-extrabold text-[#252525]">نسخه چاپی / PDF</div>
-        <div className="mt-1 text-[11px] text-[#77736D]">استفاده از Print-to-PDF مرورگر برای خروجی تمیز</div>
-      </button>
+export const ViewReports: React.FC<{ report: IntelligenceReport }> = ({ report }) => {
+  const reports: { title: string; desc: string; kind: 'csv' | 'xls' | 'pdf'; onClick: () => void }[] = [
+    {
+      title: 'گزارش جامع کامل (CSV)',
+      desc: 'تمام KPIها، کانال‌ها، صفحات و تصاویر (UTF-8 BOM فارسی)',
+      kind: 'csv',
+      onClick: () => exportFullReportCsv(report),
+    },
+    {
+      title: 'گزارش ترافیک و روند (Excel)',
+      desc: 'روند روزانه/ساعتی بازدید، کاربران یکتا، نشست و تبدیل',
+      kind: 'xls',
+      onClick: () =>
+        exportReportExcelXml(
+          'mahdis-traffic-trend.xls',
+          'Traffic',
+          ['بازه', 'بازدید صفحه', 'کاربر یکتا', 'نشست', 'تبدیل'],
+          report.trend.map((t) => [t.label, t.pageviews, t.users, t.sessions, t.conversions])
+        ),
+    },
+    {
+      title: 'گزارش جذب و کمپین‌ها (Excel)',
+      desc: 'کانال‌ها، کاربران جدید/بازگشتی، زمان تعامل و تبدیل',
+      kind: 'xls',
+      onClick: () =>
+        exportReportExcelXml(
+          'mahdis-acquisition.xls',
+          'Acquisition',
+          ['کانال', 'نشست', 'کاربر', 'جدید', 'بازگشتی', 'بازدید', 'تعامل (ث)', 'تبدیل'],
+          report.channels.map((c) => [c.channel, c.sessions, c.users, c.new_users, c.returning_users, c.pageviews, c.avg_sec, c.conversions])
+        ),
+    },
+    {
+      title: 'گزارش صفحات (Excel)',
+      desc: 'ورود، خروج، اسکرول، زمان حضور و تبدیل هر صفحه',
+      kind: 'xls',
+      onClick: () =>
+        exportReportExcelXml(
+          'mahdis-pages-report.xls',
+          'Pages',
+          ['مسیر صفحه', 'بازدید', 'کاربر', 'ورود', 'خروج', 'اسکرول %', 'تبدیل'],
+          report.pages.map((p) => [p.path, p.views, p.users, p.entrances, p.exits, p.avg_scroll, p.conversions])
+        ),
+    },
+    {
+      title: 'گزارش مسیر کاربران (CSV)',
+      desc: 'انتقال‌های مبدأ → مقصد، تعداد نشست و میانگین زمان بین مراحل',
+      kind: 'csv',
+      onClick: () =>
+        exportReportCsv(
+          'mahdis-journeys.csv',
+          ['صفحه مبدأ', 'صفحه مقصد', 'تعداد انتقال', 'نشست', 'میانگین زمان (ث)'],
+          report.transitions.map((t) => [t.from_path, t.to_path === '__EXIT__' ? 'EXIT' : t.to_path, t.count, t.sessions, t.avg_step_sec])
+        ),
+    },
+    {
+      title: 'گزارش هوشمندی تصاویر (Excel)',
+      desc: 'مبدأ فنی، نمایش Viewport، کلیک، لایت‌باکس و زوم',
+      kind: 'xls',
+      onClick: () =>
+        exportReportExcelXml(
+          'mahdis-images-report.xls',
+          'Images',
+          ['تصویر', 'مبدأ فنی', 'نمایش', 'نشست یکتا', 'کلیک', 'لایت‌باکس', 'زوم'],
+          report.images.map((im) => [im.title || im.media_key, im.origin, im.impressions, im.unique_sessions, im.clicks, im.lightbox_opens, im.zooms])
+        ),
+    },
+    {
+      title: 'گزارش دکمه‌ها و CTAها (CSV)',
+      desc: 'کلیک کل، نشست یکتا و تفکیک موبایل/دسکتاپ',
+      kind: 'csv',
+      onClick: () =>
+        exportReportCsv(
+          'mahdis-buttons.csv',
+          ['شناسه عنصر', 'برچسب', 'نوع', 'صفحه', 'کلیک', 'نشست یکتا', 'موبایل', 'دسکتاپ'],
+          report.buttons.map((b) => [b.element_id, b.label || '', b.event_type, b.path, b.clicks, b.unique_sessions, b.mobile_clicks, b.desktop_clicks])
+        ),
+    },
+    {
+      title: 'گزارش گوگل مپ و موقعیت (CSV)',
+      desc: 'کلیک لینک نقشه و کپی آدرس به تفکیک صفحه/کانال/دستگاه',
+      kind: 'csv',
+      onClick: () =>
+        exportReportCsv(
+          'mahdis-google-maps.csv',
+          ['بُعد', 'مقدار', 'تعداد'],
+          [
+            ['خلاصه', 'کلیک لینک نقشه', report.maps.mapClicks],
+            ['خلاصه', 'نشست یکتای نقشه', report.maps.mapSessions],
+            ['خلاصه', 'کپی آدرس دفتر', report.maps.addressCopies],
+            ...report.maps.byPage.map((p) => ['صفحه', p.path, p.count]),
+            ...report.maps.byChannel.map((c) => ['کانال', c.name, c.count]),
+          ]
+        ),
+    },
+    {
+      title: 'گزارش پروژه‌ها و وبلاگ (Excel)',
+      desc: 'بازدید، بازکردن گالری، عمق مطالعه و تبدیل کمکی',
+      kind: 'xls',
+      onClick: () =>
+        exportReportExcelXml(
+          'mahdis-projects-blog.xls',
+          'Content',
+          ['نوع', 'اسلاگ', 'بازدید', 'کاربر یکتا', 'زمان (ث)', 'تبدیل کمکی'],
+          [
+            ...report.projects.map((p) => ['Project', p.slug, p.views, p.users, p.avg_sec, p.assisted_conversions]),
+            ...report.blog.map((b) => ['Blog', b.slug, b.views, b.users, b.avg_sec, b.assisted_conversions]),
+          ]
+        ),
+    },
+    {
+      title: 'گزارش سلامت فنی و خطاها (CSV)',
+      desc: 'Core Web Vitals (p75) و خطاهای گروه‌بندی‌شده',
+      kind: 'csv',
+      onClick: () =>
+        exportReportCsv(
+          'mahdis-technical-health.csv',
+          ['بخش', 'نام/نوع', 'مقدار/پیام', 'تعداد/نمونه', 'منبع'],
+          [
+            ...report.webVitals.map((v) => ['WebVital', v.name, `p75=${v.p75}`, v.samples, `good:${v.good_count} warn:${v.warn_count} poor:${v.poor_count}`]),
+            ...report.errors.map((e) => ['Error', e.kind, e.message, e.occurrences, e.source || e.path]),
+          ]
+        ),
+    },
+    {
+      title: 'نسخه چاپی / PDF استودیو',
+      desc: 'استفاده از Print-to-PDF مرورگر برای خروجی تمیز',
+      kind: 'pdf',
+      onClick: () => window.print(),
+    },
+  ];
+
+  return (
+    <div className="space-y-5">
+      <SectionHeader
+        title="گزارش‌ها و خروجی‌گیری (CSV / Excel / PDF)"
+        subtitle="تمام ۱۱ قالب گزارش مستقیماً از داده‌های واقعی بازه زمانی انتخاب‌شده تولید می‌شوند."
+        generatedAt={report.generatedAt}
+      />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {reports.map((rep) => (
+          <button
+            key={rep.title}
+            type="button"
+            onClick={rep.onClick}
+            className={`rounded-2xl border p-5 text-right transition hover:border-[#A58B68] ${
+              rep.kind === 'pdf' ? 'border-[#C9BBA7] bg-[#FFFBF2]' : 'border-[#E8E5DF] bg-white'
+            }`}
+          >
+            {rep.kind === 'pdf' ? (
+              <Printer className="h-5 w-5 text-[#A58B68]" />
+            ) : rep.kind === 'xls' ? (
+              <FileSpreadsheet className="h-5 w-5 text-emerald-700" />
+            ) : (
+              <Download className="h-5 w-5 text-[#252525]" />
+            )}
+            <div className="mt-3 text-sm font-extrabold text-[#252525]">{rep.title}</div>
+            <div className="mt-1 text-[11px] leading-5 text-[#77736D]">{rep.desc}</div>
+          </button>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 /* =====================================================================
    17. CUSTOM TRACKING CONFIGURATION
