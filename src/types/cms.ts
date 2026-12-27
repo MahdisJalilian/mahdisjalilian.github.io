@@ -1,4 +1,5 @@
 import type { ColorSwatch, MaterialItem, RenderGalleryItem } from './studio';
+import type { AnalyticsIntegrationConfig } from './analytics';
 
 export type CmsRole = 'super_admin' | 'editor' | 'author' | 'public';
 
@@ -54,6 +55,7 @@ export interface CmsSettings {
   footerNav: NavItem[];
   theme: CmsThemeSettings;
   seoDefaults: CmsSeoDefaults;
+  analyticsConfig?: Partial<AnalyticsIntegrationConfig>;
   robotsTxt: string;
   updatedBy?: string;
   updatedAt?: string;

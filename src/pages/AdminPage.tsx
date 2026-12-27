@@ -27,7 +27,7 @@ import { supabase } from '../lib/supabase';
 import { useCms } from '../context/CmsContext';
 import { BrandLogo } from '../components/BrandLogo';
 import { AdminDashboard } from '../components/admin/AdminDashboard';
-import { AdminAnalytics } from '../components/admin/AdminAnalytics';
+import { AnalyticsPlatform } from '../components/admin/analytics/AnalyticsPlatform';
 import { AdminPagesEditor } from '../components/admin/AdminPagesEditor';
 import { AdminProjectsEditor } from '../components/admin/AdminProjectsEditor';
 import { AdminBlogEditor } from '../components/admin/AdminBlogEditor';
@@ -485,7 +485,7 @@ export const AdminPage: React.FC = () => {
             {tab === 'dashboard' && (
               <AdminDashboard onNavigate={navigate} onSeed={handleSeed} seeding={seeding} />
             )}
-            {tab === 'analytics' && <AdminAnalytics onToast={showToast} />}
+            {tab === 'analytics' && <AnalyticsPlatform onToast={showToast} />}
             {tab === 'pages' && <AdminPagesEditor onToast={showToast} initialPageId={editId} />}
             {tab === 'projects' && <AdminProjectsEditor onToast={showToast} initialEditId={editId} />}
             {tab === 'blog' && <AdminBlogEditor onToast={showToast} initialEditId={editId} />}

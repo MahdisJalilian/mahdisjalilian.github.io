@@ -31,6 +31,7 @@ function mapSettingsFromDb(row: Record<string, unknown>): CmsSettings {
     footerNav: Array.isArray(row.footer_nav) && row.footer_nav.length > 0 ? (row.footer_nav as CmsSettings['footerNav']) : DEFAULT_CMS_SETTINGS.footerNav,
     theme: { ...DEFAULT_CMS_SETTINGS.theme, ...((row.theme as object) ?? {}) },
     seoDefaults: { ...DEFAULT_CMS_SETTINGS.seoDefaults, ...((row.seo_defaults as object) ?? {}) },
+    analyticsConfig: ((row.analytics_config as CmsSettings['analyticsConfig']) ?? {}),
     robotsTxt: typeof row.robots_txt === 'string' && row.robots_txt ? row.robots_txt : DEFAULT_CMS_SETTINGS.robotsTxt,
     updatedBy: (row.updated_by as string) || undefined,
     updatedAt: (row.updated_at as string) || undefined,
@@ -340,6 +341,7 @@ export async function upsertCmsSettings(settings: CmsSettings, actor: string) {
     footer_nav: settings.footerNav,
     theme: settings.theme,
     seo_defaults: settings.seoDefaults,
+    analytics_config: settings.analyticsConfig ?? {},
     robots_txt: settings.robotsTxt,
     updated_by: actor,
   });

@@ -9,6 +9,7 @@ import {
   initAnalyticsListeners,
   trackRouteChange,
   loadOptionalExternalAnalytics,
+  setAnalyticsConsentRequired,
 } from './utils/analytics';
 
 // Route-level code splitting keeps the initial homepage bundle lean and fast
@@ -50,12 +51,24 @@ const RouteContent: React.FC = () => {
   }, [pathname, isAdmin]);
 
   useEffect(() => {
+    setAnalyticsConsentRequired(Boolean(settings.analyticsConfig?.consentRequired));
     if (isAdmin) return;
     loadOptionalExternalAnalytics(
-      settings.seoDefaults.ga4MeasurementId,
-      settings.seoDefaults.clarityProjectId
+      settings.analyticsConfig?.ga4MeasurementId || settings.seoDefaults.ga4MeasurementId,
+      settings.analyticsConfig?.clarityProjectId || settings.seoDefaults.clarityProjectId,
+      settings.analyticsConfig?.posthogKey,
+      settings.analyticsConfig?.posthogHost
     );
-  }, [isAdmin, settings.seoDefaults.ga4MeasurementId, settings.seoDefaults.clarityProjectId]);
+  }, [
+    isAdmin,
+    settings.analyticsConfig?.consentRequired,
+    settings.analyticsConfig?.ga4MeasurementId,
+    settings.analyticsConfig?.clarityProjectId,
+    settings.analyticsConfig?.posthogKey,
+    settings.analyticsConfig?.posthogHost,
+    settings.seoDefaults.ga4MeasurementId,
+    settings.seoDefaults.clarityProjectId,
+  ]);
 
   if (isAdmin) {
     return (

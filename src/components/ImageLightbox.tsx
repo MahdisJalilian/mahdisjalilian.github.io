@@ -27,11 +27,19 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
 
   const prev = () => {
     setZoom(1);
-    setIndex((i) => (i - 1 + images.length) % images.length);
+    setIndex((i) => {
+      const nextIdx = (i - 1 + images.length) % images.length;
+      trackEvent('image_nav', images[nextIdx]?.title || '', { elementId: 'lightbox:prev' });
+      return nextIdx;
+    });
   };
   const next = () => {
     setZoom(1);
-    setIndex((i) => (i + 1) % images.length);
+    setIndex((i) => {
+      const nextIdx = (i + 1) % images.length;
+      trackEvent('image_nav', images[nextIdx]?.title || '', { elementId: 'lightbox:next' });
+      return nextIdx;
+    });
   };
 
   useEffect(() => {
@@ -84,7 +92,13 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.min(3, Number((z + 0.5).toFixed(1))))}
+            onClick={() => {
+              setZoom((z) => {
+                const nz = Math.min(3, Number((z + 0.5).toFixed(1)));
+                if (nz > 1) trackEvent('image_zoom', current?.title || '', { elementId: 'lightbox:zoom_in' });
+                return nz;
+              });
+            }}
             className="rounded-full border border-white/15 p-2 text-ivory/80 transition hover:border-gold hover:text-gold"
             aria-label="بزرگ‌نمایی"
           >
