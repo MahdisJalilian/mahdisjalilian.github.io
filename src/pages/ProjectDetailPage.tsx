@@ -118,9 +118,9 @@ export const ProjectDetailPage: React.FC = () => {
             {[
               {
                 label: 'متراژ',
-                value: String(project.areaSqm).includes('متر')
-                  ? String(project.areaSqm)
-                  : `${project.areaSqm} مترمربع`,
+                value: /^\d+([.,]\d+)?$/.test(String(project.areaSqm).trim())
+                  ? `${project.areaSqm} مترمربع`
+                  : String(project.areaSqm),
                 icon: Maximize2,
               },
               { label: 'سال طراحی', value: String(project.year), icon: Calendar },
@@ -247,10 +247,38 @@ export const ProjectDetailPage: React.FC = () => {
           </div>
 
           <div className="space-y-6 lg:col-span-5">
-            {/* Material Board */}
+            {/* Color Palette & Material Board */}
             <div className="rounded-xl border border-charcoal-border bg-ivory p-6 text-charcoal">
+              {project.palette && project.palette.length > 0 && (
+                <div className="mb-6 border-b border-charcoal/10 pb-5">
+                  <h3 className="mb-3 flex items-center gap-2 text-base font-extrabold text-charcoal">
+                    <Palette className="h-4 w-4 text-gold-dark" />
+                    پالت رنگی واقعی پروژه
+                  </h3>
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    {project.palette.map((sw) => (
+                      <div
+                        key={sw.hex + sw.name}
+                        className="rounded-lg border border-charcoal/10 bg-white p-2"
+                      >
+                        <div
+                          className="h-10 w-full rounded-md border border-charcoal/10 shadow-inner"
+                          style={{ backgroundColor: sw.hex }}
+                        />
+                        <div className="mt-1.5 truncate text-[11px] font-bold text-charcoal">
+                          {sw.name}
+                        </div>
+                        <div dir="ltr" className="text-right font-mono text-[10px] text-taupe">
+                          {sw.hex}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <h3 className="mb-4 flex items-center gap-2 text-base font-extrabold text-charcoal">
-                <Palette className="h-4 w-4 text-gold-dark" />
+                <Layers className="h-4 w-4 text-gold-dark" />
                 متریال‌بورد پروژه
               </h3>
               <div className="space-y-3">
@@ -329,7 +357,7 @@ export const ProjectDetailPage: React.FC = () => {
                   {prevProject.title}
                 </div>
                 <div className="text-xs text-concrete">
-                  {prevProject.category} · {String(prevProject.areaSqm).includes('متر') ? prevProject.areaSqm : `${prevProject.areaSqm} م²`}
+                  {prevProject.category} · {/^\d+([.,]\d+)?$/.test(String(prevProject.areaSqm).trim()) ? `${prevProject.areaSqm} م²` : prevProject.areaSqm}
                 </div>
               </div>
               <img
@@ -357,7 +385,7 @@ export const ProjectDetailPage: React.FC = () => {
                   {nextProject.title}
                 </div>
                 <div className="text-xs text-concrete">
-                  {nextProject.category} · {String(nextProject.areaSqm).includes('متر') ? nextProject.areaSqm : `${nextProject.areaSqm} م²`}
+                  {nextProject.category} · {/^\d+([.,]\d+)?$/.test(String(nextProject.areaSqm).trim()) ? `${nextProject.areaSqm} م²` : nextProject.areaSqm}
                 </div>
               </div>
             </Link>

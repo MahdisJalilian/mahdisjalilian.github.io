@@ -60,16 +60,16 @@ export const AdminProjectsEditor: React.FC<AdminProjectsEditorProps> = ({
     lightingStrategy: '',
     furnitureSelection: '',
     colorPsychology: '',
-    coverImage: './my-projects/01-project-living-luxury/cover.webp',
+    coverImage: './my-projects/real-02/view-1.webp',
     coverAlt: 'تصویر کاور پروژه',
-    thumbnailImage: './my-projects/01-project-living-luxury/cover.webp',
+    thumbnailImage: './my-projects/real-02/view-1.webp',
     galleryLayout: 'grid',
     gallery: [
       {
         id: `r-${Date.now()}`,
         title: 'نمای اصلی',
         kind: 'رندر روز',
-        image: './my-projects/01-project-living-luxury/cover.webp',
+        image: './my-projects/real-02/view-1.webp',
         camera: '35mm',
       },
     ],
@@ -541,7 +541,7 @@ export const AdminProjectsEditor: React.FC<AdminProjectsEditorProps> = ({
             <div className="flex flex-1 flex-col p-4">
               <h3 className="text-sm font-extrabold text-[#252525]">{p.title}</h3>
               <div className="mt-1 text-[11px] text-[#77736D]">
-                {p.category} · سال {p.yearText} · {String(p.areaText).includes('متر') ? p.areaText : `${p.areaText} م²`}
+                {p.category} · سال {p.yearText} · {/^\d+([.,]\d+)?$/.test(String(p.areaText).trim()) ? `${p.areaText} م²` : p.areaText}
               </div>
               <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#EEECE6] pt-3">
                 <button

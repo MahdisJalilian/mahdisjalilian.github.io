@@ -39,7 +39,7 @@ export const SmartImage: React.FC<SmartImageProps> = ({
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
-  const resolved = resolveSafeImage(src, './my-projects/01-project-living-luxury/cover.webp');
+  const resolved = resolveSafeImage(src, './my-projects/real-02/view-1.webp');
 
   useEffect(() => {
     setFailed(false);

@@ -24,7 +24,7 @@ function sanitizeContentImages(data: SiteContentData): SiteContentData {
       triptych3dImage: normalizeLocalImage(data.home.triptych3dImage, DEFAULT_SITE_CONTENT.home.triptych3dImage),
       heroSlides: data.home.heroSlides.map((s) => ({
         ...s,
-        image: normalizeLocalImage(s.image, './my-projects/01-project-living-luxury/cover.webp'),
+        image: normalizeLocalImage(s.image, './my-projects/real-02/view-1.webp'),
       })),
     },
     about: {
@@ -33,10 +33,10 @@ function sanitizeContentImages(data: SiteContentData): SiteContentData {
     },
     projects: data.projects.map((p) => ({
       ...p,
-      coverImage: normalizeLocalImage(p.coverImage, './my-projects/01-project-living-luxury/cover.webp'),
+      coverImage: normalizeLocalImage(p.coverImage, './my-projects/real-02/view-1.webp'),
       renderImages: (p.renderImages ?? []).map((r) => ({
         ...r,
-        image: normalizeLocalImage(r.image, './my-projects/01-project-living-luxury/cover.webp'),
+        image: normalizeLocalImage(r.image, './my-projects/real-02/view-1.webp'),
       })),
     })),
   };
@@ -165,33 +165,33 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     heroSlides: [
       {
         id: '01',
-        image: './images/hero-living-night.webp',
-        projectSlug: 'modern-panorama-penthouse',
-        tag: 'مهدیس جلیلیان · پنت‌هاوس مدرن (نورپردازی شب با ماه)',
+        image: './my-projects/real-05-cafe/view-6.webp',
+        projectSlug: 'rooftop-industrial-specialty-cafe',
+        tag: 'مهدیس جلیلیان · کافه روف‌گاردن و فضای باز (نورپردازی شب)',
       },
       {
         id: '02',
-        image: './my-projects/01-project-living-luxury/cover.webp',
-        projectSlug: 'modern-panorama-penthouse',
-        tag: 'مهدیس جلیلیان · پنت‌هاوس مدرن (۱۴۰۵)',
+        image: './my-projects/real-02/view-1.webp',
+        projectSlug: 'warm-fluted-oak-kitchen',
+        tag: 'مهدیس جلیلیان · آشپزخانه مدرن گرم با جزیره فلت‌چوب',
       },
       {
         id: '03',
-        image: './my-projects/06-project-luxury-villa/cover.webp',
-        projectSlug: 'horizon-mountain-villa',
-        tag: 'مهدیس جلیلیان · ویلای کوهستانی افق (۱۴۰۴)',
+        image: './my-projects/real-06-classic/view-1.webp',
+        projectSlug: 'classic-ivory-oak-kitchen',
+        tag: 'مهدیس جلیلیان · آشپزخانه نئوکلاسیک و کافی‌بار بلوط',
       },
       {
         id: '04',
-        image: './my-projects/03-project-luxury-kitchen/cover.webp',
-        projectSlug: 'walnut-luxury-kitchen',
-        tag: 'مهدیس جلیلیان · آشپزخانه مدرن گردویی (۱۴۰۳)',
+        image: './my-projects/real-04-spa/view-1.webp',
+        projectSlug: 'minimalist-spa-massage-suite',
+        tag: 'مهدیس جلیلیان · اتاق ماساژ و اسپا با میکروسمنت',
       },
       {
         id: '05',
-        image: './my-projects/04-project-master-suite/cover.webp',
-        projectSlug: 'medallion-master-suite',
-        tag: 'مهدیس جلیلیان · سوئیت مستر مدالیون (۱۴۰۲)',
+        image: './my-projects/real-01/view-1.webp',
+        projectSlug: 'walnut-arched-neoclassic-kitchen',
+        tag: 'مهدیس جلیلیان · آشپزخانه نئوکلاسیک گردویی و کافی‌بار قوسی',
       },
     ],
   },
@@ -201,13 +201,13 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     titleHighlight: 'مهدیس جلیلیان',
     introParagraph:
       'استودیو معماری داخلی مهدیس جلیلیان با تمرکز بر زیبایی‌شناسی معاصر، نقشه‌کشی دقیق اجرایی و تصویرسازی واقع‌گرایانه فعالیت می‌کند. هدف طراح در تمام پروژه‌ها، خلق فضاهایی آرامش‌بخش، کارآمد، منطبق با سبک زندگی کارفرما و کاملاً قابل اجرا در کارگاه است.',
-    studioImage: './images/project-office-exec.webp',
+    studioImage: './my-projects/real-04-spa/view-3.webp',
   },
   projects: DEFAULT_PROJECTS,
   palettes: DEFAULT_PALETTES,
 };
 
-const STORAGE_KEY = 'mahdis_jalilian_studio_cms_v3';
+const STORAGE_KEY = 'mahdis_jalilian_studio_cms_v4';
 
 interface SiteContentContextValue {
   content: SiteContentData;

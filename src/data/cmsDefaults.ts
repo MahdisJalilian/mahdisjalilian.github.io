@@ -57,7 +57,7 @@ export const DEFAULT_CMS_SETTINGS: CmsSettings = {
     siteTitle: 'استودیو معماری داخلی مهدیس جلیلیان | طراحی داخلی و رندرینگ سه‌بعدی',
     metaDescription:
       'استودیو معماری داخلی مهدیس جلیلیان — طراحی داخلی لوکس مسکونی، ویلایی، آشپزخانه، اداری و تجاری با رندرینگ واقع‌گرایانه V-Ray و مدلسازی حرفه‌ای.',
-    defaultOgImage: './my-projects/01-project-living-luxury/cover.webp',
+    defaultOgImage: './my-projects/real-02/view-1.webp',
     twitterHandle: '',
   },
   robotsTxt: 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /#/admin\n',
@@ -71,9 +71,9 @@ export const DEFAULT_CMS_PAGES: CmsPage[] = [
     description: 'صفحه فرود اصلی استودیو معماری داخلی مهدیس جلیلیان',
     seoTitle: 'استودیو معماری داخلی مهدیس جلیلیان | طراحی داخلی و رندرینگ سه‌بعدی',
     seoDescription:
-      'طراحی داخلی لوکس، مدلسازی سه‌بعدی و رندرینگ واقع‌گرایانه برای فضاهای مسکونی، ویلایی و تجاری.',
+      'طراحی داخلی لوکس، مدلسازی سه‌بعدی و رندرینگ واقع‌گرایانه برای فضاهای مسکونی، آشپزخانه، کافه و تجاری.',
     seoCanonical: '',
-    ogImage: './my-projects/01-project-living-luxury/cover.webp',
+    ogImage: './my-projects/real-02/view-1.webp',
     noIndex: false,
     status: 'published',
     sections: [
@@ -95,33 +95,33 @@ export const DEFAULT_CMS_PAGES: CmsPage[] = [
         items: [
           {
             id: '01',
-            title: 'مهدیس جلیلیان · پنت‌هاوس مدرن (نورپردازی شب با ماه)',
-            image: './images/hero-living-night.webp',
-            link: 'modern-panorama-penthouse',
+            title: 'مهدیس جلیلیان · کافه روف‌گاردن و فضای باز (نورپردازی شب)',
+            image: './my-projects/real-05-cafe/view-6.webp',
+            link: 'rooftop-industrial-specialty-cafe',
           },
           {
             id: '02',
-            title: 'مهدیس جلیلیان · پنت‌هاوس مدرن (۱۴۰۵)',
-            image: './my-projects/01-project-living-luxury/cover.webp',
-            link: 'modern-panorama-penthouse',
+            title: 'مهدیس جلیلیان · آشپزخانه مدرن گرم با جزیره فلت‌چوب',
+            image: './my-projects/real-02/view-1.webp',
+            link: 'warm-fluted-oak-kitchen',
           },
           {
             id: '03',
-            title: 'مهدیس جلیلیان · ویلای کوهستانی افق (۱۴۰۴)',
-            image: './my-projects/06-project-luxury-villa/cover.webp',
-            link: 'horizon-mountain-villa',
+            title: 'مهدیس جلیلیان · آشپزخانه نئوکلاسیک و کافی‌بار بلوط',
+            image: './my-projects/real-06-classic/view-1.webp',
+            link: 'classic-ivory-oak-kitchen',
           },
           {
             id: '04',
-            title: 'مهدیس جلیلیان · آشپزخانه مدرن گردویی (۱۴۰۳)',
-            image: './my-projects/03-project-luxury-kitchen/cover.webp',
-            link: 'walnut-luxury-kitchen',
+            title: 'مهدیس جلیلیان · اتاق ماساژ و اسپا با میکروسمنت',
+            image: './my-projects/real-04-spa/view-1.webp',
+            link: 'minimalist-spa-massage-suite',
           },
           {
             id: '05',
-            title: 'مهدیس جلیلیان · سوئیت مستر مدالیون (۱۴۰۲)',
-            image: './my-projects/04-project-master-suite/cover.webp',
-            link: 'medallion-master-suite',
+            title: 'مهدیس جلیلیان · آشپزخانه نئوکلاسیک گردویی و کافی‌بار قوسی',
+            image: './my-projects/real-01/view-1.webp',
+            link: 'walnut-arched-neoclassic-kitchen',
           },
         ],
       },
@@ -133,8 +133,8 @@ export const DEFAULT_CMS_PAGES: CmsPage[] = [
         background: 'deep',
         heading: 'ابزارهای تخصصی ما:',
         subheading: 'توسط استودیو مهدیس جلیلیان',
-        image: './images/villa-transform-banner.webp',
-        imageAlt: 'طراحی داخلی و رندرینگ معماری',
+        image: './my-projects/real-05-cafe/view-1.webp',
+        imageAlt: 'کانتر قهوه و طراحی داخلی کافه توسط استودیو مهدیس جلیلیان',
         ctaLink: '/projects',
       },
       {
@@ -145,7 +145,7 @@ export const DEFAULT_CMS_PAGES: CmsPage[] = [
         background: 'ivory',
         eyebrow: 'PORTFOLIO · MAHDIS JALILIAN',
         heading: 'پروژه‌های منتخب مهدیس جلیلیان',
-        subheading: 'گزیده‌ای از پروژه‌های طراحی داخلی مسکونی، ویلایی، آشپزخانه و اداری با جزئیات اجرایی.',
+        subheading: 'گزیده‌ای از پروژه‌های واقعی طراحی آشپزخانه، کافه، فضای اسپا و نئوکلاسیک با جزئیات اجرایی.',
         ctaLabel: 'مشاهده همه پروژه‌ها',
         ctaLink: '/projects',
       },
@@ -159,8 +159,8 @@ export const DEFAULT_CMS_PAGES: CmsPage[] = [
         heading: 'طراحی داخلی مدرن با امضای اختصاصی',
         subheading: 'برای مشاوره مستقیم با طراح و برآورد هزینه با استودیو مهدیس جلیلیان در تماس باشید.',
         body: 'ترکیب خلاقیت معماری، انتخاب دقیق متریال، نورپردازی لایه‌ای و تصویرسازی واقع‌گرایانه برای فضاهای مسکونی، ویلایی و تجاری.',
-        image: './my-projects/04-project-master-suite/cover.webp',
-        imageAlt: 'نمونه طراحی داخلی استودیو مهدیس جلیلیان',
+        image: './my-projects/real-04-spa/view-3.webp',
+        imageAlt: 'نمای متقارن اسپا و روشویی چوب بلوط استودیو مهدیس جلیلیان',
         ctaLabel: 'درباره ما و ثبت سفارش',
         ctaLink: '/about-contact',
         secondaryCtaLabel: 'مشاهده خدمات',
@@ -232,7 +232,7 @@ export const DEFAULT_CMS_PAGES: CmsPage[] = [
     seoTitle: 'نمونه‌کارها | استودیو معماری داخلی مهدیس جلیلیان',
     seoDescription: 'گالری پروژه‌های طراحی داخلی مدرن، ویلایی، آشپزخانه، اتاق خواب و اداری.',
     seoCanonical: '',
-    ogImage: './my-projects/02-project-modern-living/cover.webp',
+    ogImage: './my-projects/real-05-cafe/view-6.webp',
     noIndex: false,
     status: 'published',
     sections: [
@@ -359,7 +359,7 @@ export const DEFAULT_CMS_PAGES: CmsPage[] = [
         heading: 'استودیو معماری داخلی',
         headingHighlight: 'مهدیس جلیلیان',
         body: 'استودیو معماری داخلی مهدیس جلیلیان با تمرکز بر زیبایی‌شناسی معاصر، نقشه‌کشی دقیق اجرایی و تصویرسازی واقع‌گرایانه فعالیت می‌کند. هدف طراح در تمام پروژه‌ها، خلق فضاهایی آرامش‌بخش، کارآمد، منطبق با سبک زندگی کارفرما و کاملاً قابل اجرا در کارگاه است.',
-        image: './images/project-office-exec.webp',
+        image: './my-projects/real-04-spa/view-3.webp',
         imageAlt: 'استودیو مهدیس جلیلیان',
       },
       {
@@ -521,20 +521,20 @@ export const DEFAULT_BLOG_POSTS: CmsBlogPost[] = [
   <li><strong>مبلمان کم‌ارتفاع و خوش‌تناسب:</strong> مبل‌های نرم با پارچه بوکله یا کتان که مسیر دید و عبور نور طبیعی را باز می‌گذارند.</li>
   <li><strong>حذف تزئینات اضافه:</strong> انتخاب تعداد محدودی سرامیک دست‌ساز، چراغ کاغذی یا گلدان شاخه‌ای به‌جای انباشتن اکسسوری.</li>
 </ul>
-<figure><img src="./my-projects/04-project-master-suite/cover.webp" alt="ترکیب بافت گرم و خطوط منحنی در اتاق خواب مدرن" /><figcaption>نمونه‌ای از تعادل فرم منحنی، نورپردازی نرم و پالت خنثی در طراحی اتاق خواب استودیو مهدیس جلیلیان</figcaption></figure>
+<figure><img src="./my-projects/real-04-spa/view-3.webp" alt="ترکیب میکروسمنت و چوب بلوط در فضای اسپا" /><figcaption>نمونه‌ای از تعادل متریال طبیعی، نورپردازی نرم و پالت خنثی در استودیو مهدیس جلیلیان</figcaption></figure>
 <h3>انتخاب متریال‌هایی که با گذر زمان زیباتر می‌شوند</h3>
 <p>سنگ تراورتن بی‌موج، چوب بلوط یا گردوی طبیعی با پوشش مات، میکروسمنت و پارچه‌های الیاف طبیعی، به فضا عمق واقعی می‌دهند و پس از سال‌ها هم کهنه یا تکراری به نظر نمی‌رسند.</p>`,
-    featuredImage: './my-projects/01-project-living-luxury/cover.webp',
-    featuredAlt: 'فضای نشیمن مدرن با الهام از جپندی و مینیمالیسم گرم',
+    featuredImage: './my-projects/real-02/view-1.webp',
+    featuredAlt: 'آشپزخانه مدرن گرم با جزیره فلت‌چوب و طاق قوسی',
     authorName: 'مهدیس جلیلیان',
     categoryId: 'cat-interior',
-    tags: ['جپندی', 'مینیمال گرم', 'طراحی نشیمن'],
+    tags: ['جپندی', 'مینیمال گرم', 'آشپزخانه مدرن'],
     readingTimeMinutes: 4,
     status: 'published',
     publishedAt: '2026-12-20T09:00:00Z',
     seoTitle: 'راهنمای طراحی داخلی به سبک جپندی | استودیو مهدیس جلیلیان',
     seoDescription: 'اصول ترکیب پالت رنگی خنثی، چوب طبیعی و مبلمان کم‌ارتفاع در سبک جپندی.',
-    ogImage: './my-projects/01-project-living-luxury/cover.webp',
+    ogImage: './my-projects/real-02/view-1.webp',
     canonicalUrl: '',
   },
   {
@@ -550,7 +550,7 @@ export const DEFAULT_BLOG_POSTS: CmsBlogPost[] = [
   <li><strong>نور وظیفه‌ای (Task):</strong> تمرکز روی کانتر آشپزخانه، میز مطالعه و روشویی با شدت مناسب.</li>
   <li><strong>نور تاکیدی (Accent):</strong> برجسته‌سازی بافت سنگ، پنل‌های چوبی شیاردار، آثار هنری و کنج‌های معماری.</li>
 </ol>
-<figure><img src="./images/hero-living-night.webp" alt="نورپردازی شبانه نشیمن با دمای رنگ گرم" /><figcaption>تفاوت حال‌وهوای فضا در نورپردازی شب با دمای رنگ ۲۷۰۰ تا ۳۰۰۰ کلوین</figcaption></figure>
+<figure><img src="./my-projects/real-05-cafe/view-6.webp" alt="نورپردازی شبانه روف‌گاردن کافه با دمای رنگ گرم" /><figcaption>تفاوت حال‌وهوای فضا در نورپردازی شب تراس با دمای رنگ ۲۷۰۰ تا ۳۰۰۰ کلوین</figcaption></figure>
 <h3>راهنمای سریع دمای رنگ (Kelvin)</h3>
 <table>
   <thead><tr><th>فضا</th><th>دمای رنگ پیشنهادی</th><th>حس فضا</th></tr></thead>
@@ -560,8 +560,8 @@ export const DEFAULT_BLOG_POSTS: CmsBlogPost[] = [
     <tr><td>دفتر کار و اتاق جلسه</td><td>4000K</td><td>متمرکز و متعادل</td></tr>
   </tbody>
 </table>`,
-    featuredImage: './images/hero-living-night.webp',
-    featuredAlt: 'نورپردازی شبانه معماری در نشیمن مدرن',
+    featuredImage: './my-projects/real-05-cafe/view-6.webp',
+    featuredAlt: 'نورپردازی شبانه معماری در کافه روف‌گاردن',
     authorName: 'مهدیس جلیلیان',
     categoryId: 'cat-lighting',
     tags: ['نورپردازی', 'کلوین', 'طراحی سقف'],
@@ -570,7 +570,7 @@ export const DEFAULT_BLOG_POSTS: CmsBlogPost[] = [
     publishedAt: '2026-12-12T10:30:00Z',
     seoTitle: 'اصول نورپردازی لایه‌ای در طراحی داخلی | مهدیس جلیلیان',
     seoDescription: 'آشنایی با نور عمومی، وظیفه‌ای و تاکیدی و انتخاب کلوین مناسب برای هر فضا.',
-    ogImage: './images/hero-living-night.webp',
+    ogImage: './my-projects/real-05-cafe/view-6.webp',
     canonicalUrl: '',
   },
   {
@@ -581,10 +581,10 @@ export const DEFAULT_BLOG_POSTS: CmsBlogPost[] = [
       'چگونه تضاد سردی سنگ و گرمای چوب را با رگه‌شناسی و پرداخت سطح مات به یک پالت منسجم و لوکس تبدیل کنیم؟',
     contentHtml: `<h2>قانون ۶۰-۳۰-۱۰ در متریال‌شناسی</h2>
 <p>برای اینکه ترکیب سنگ و چوب شلوغ نشود، یکی از آن‌ها را به‌عنوان زمینه اصلی (۶۰ درصد) و دیگری را به‌عنوان مکمل (۳۰ درصد) انتخاب کنید؛ ۱۰ درصد پایانی به جزئیات فلزی مات مانند برنز یا مشکی اختصاص می‌یابد.</p>
-<figure><img src="./my-projects/03-project-luxury-kitchen/cover.webp" alt="ترکیب چوب گردو و سنگ طبیعی در آشپزخانه لوکس" /><figcaption>آشپزخانه مدرن با کابینت‌های گردویی و صفحه سنگ طبیعی مات</figcaption></figure>
+<figure><img src="./my-projects/real-01/view-1.webp" alt="ترکیب چوب گردو و سنگ طبیعی در آشپزخانه نئوکلاسیک" /><figcaption>آشپزخانه نئوکلاسیک با کافی‌بار قوسی گردویی و سنگ کرم رگه‌دار</figcaption></figure>
 <p>پیشنهاد ما در استودیو <strong>مهدیس جلیلیان</strong> همیشه بررسی نمونه واقعی سنگ و روکش چوب زیر نور واقعی فضا (روز و شب) پیش از سفارش نهایی است.</p>`,
-    featuredImage: './my-projects/03-project-luxury-kitchen/cover.webp',
-    featuredAlt: 'آشپزخانه مدرن با ترکیب سنگ و چوب گردو',
+    featuredImage: './my-projects/real-01/view-1.webp',
+    featuredAlt: 'آشپزخانه نئوکلاسیک با ترکیب سنگ و چوب گردو',
     authorName: 'مهدیس جلیلیان',
     categoryId: 'cat-materials',
     tags: ['سنگ طبیعی', 'چوب گردو', 'آشپزخانه مدرن'],
@@ -593,23 +593,31 @@ export const DEFAULT_BLOG_POSTS: CmsBlogPost[] = [
     publishedAt: '2026-12-26T12:00:00Z',
     seoTitle: 'ترکیب سنگ و چوب در طراحی داخلی مدرن | مهدیس جلیلیان',
     seoDescription: 'راهنمای هماهنگ‌سازی رنگ، بافت و رگه‌های سنگ طبیعی با روکش چوب در آشپزخانه.',
-    ogImage: './my-projects/03-project-luxury-kitchen/cover.webp',
+    ogImage: './my-projects/real-01/view-1.webp',
     canonicalUrl: '',
   },
 ];
 
 export const DEFAULT_MEDIA_LIBRARY: CmsMediaItem[] = [
-  { id: 'm-01', filename: '01-living-luxury.webp', storagePath: 'my-projects/01-project-living-luxury/cover.webp', publicUrl: './my-projects/01-project-living-luxury/cover.webp', mimeType: 'image/webp', sizeBytes: 110000, width: 1600, height: 1000, altText: 'نشیمن پنت‌هاوس مدرن', caption: 'پروژه ۰۱ — نشیمن لوکس', folder: 'projects' },
-  { id: 'm-02', filename: '02-modern-living.webp', storagePath: 'my-projects/02-project-modern-living/cover.webp', publicUrl: './my-projects/02-project-modern-living/cover.webp', mimeType: 'image/webp', sizeBytes: 98000, width: 1600, height: 1000, altText: 'آپارتمان مدرن', caption: 'پروژه ۰۲ — نشیمن مدرن', folder: 'projects' },
-  { id: 'm-03', filename: '03-luxury-kitchen.webp', storagePath: 'my-projects/03-project-luxury-kitchen/cover.webp', publicUrl: './my-projects/03-project-luxury-kitchen/cover.webp', mimeType: 'image/webp', sizeBytes: 94000, width: 1600, height: 1000, altText: 'آشپزخانه مدرن گردویی', caption: 'پروژه ۰۳ — آشپزخانه', folder: 'projects' },
-  { id: 'm-04', filename: '04-master-suite.webp', storagePath: 'my-projects/04-project-master-suite/cover.webp', publicUrl: './my-projects/04-project-master-suite/cover.webp', mimeType: 'image/webp', sizeBytes: 92000, width: 1600, height: 1000, altText: 'سوئیت مستر مدالیون', caption: 'پروژه ۰۴ — اتاق خواب مستر', folder: 'projects' },
-  { id: 'm-05', filename: '05-executive-office.webp', storagePath: 'my-projects/05-project-executive-office/cover.webp', publicUrl: './my-projects/05-project-executive-office/cover.webp', mimeType: 'image/webp', sizeBytes: 88000, width: 1600, height: 1000, altText: 'دفتر مدیریت اجرایی', caption: 'پروژه ۰۵ — فضای اداری', folder: 'projects' },
-  { id: 'm-06', filename: '06-luxury-villa.webp', storagePath: 'my-projects/06-project-luxury-villa/cover.webp', publicUrl: './my-projects/06-project-luxury-villa/cover.webp', mimeType: 'image/webp', sizeBytes: 120000, width: 1600, height: 1000, altText: 'ویلای کوهستانی افق', caption: 'پروژه ۰۶ — ویلا', folder: 'projects' },
-  { id: 'm-07', filename: '07-specialty-cafe.webp', storagePath: 'my-projects/07-project-specialty-cafe/cover.webp', publicUrl: './my-projects/07-project-specialty-cafe/cover.webp', mimeType: 'image/webp', sizeBytes: 102000, width: 1600, height: 1000, altText: 'کافه تخصصی مدرن', caption: 'پروژه ۰۷ — کافه و رستوران', folder: 'projects' },
-  { id: 'm-08', filename: '08-commercial-gallery.webp', storagePath: 'my-projects/08-project-commercial-gallery/cover.webp', publicUrl: './my-projects/08-project-commercial-gallery/cover.webp', mimeType: 'image/webp', sizeBytes: 95000, width: 1600, height: 1000, altText: 'گالری تجاری مدرن', caption: 'پروژه ۰۸ — فضای تجاری', folder: 'projects' },
-  { id: 'm-09', filename: 'hero-living-night.webp', storagePath: 'images/hero-living-night.webp', publicUrl: './images/hero-living-night.webp', mimeType: 'image/webp', sizeBytes: 118000, width: 1600, height: 900, altText: 'نمای شب نشیمن مدرن با نور ماه', caption: 'اسلاید هیرو شب', folder: 'hero' },
-  { id: 'm-10', filename: 'hero-living.webp', storagePath: 'images/hero-living.webp', publicUrl: './images/hero-living.webp', mimeType: 'image/webp', sizeBytes: 115000, width: 1600, height: 900, altText: 'نمای غروب نشیمن پنت‌هاوس', caption: 'اسلاید هیرو اصلی', folder: 'hero' },
-  { id: 'm-11', filename: 'villa-transform-banner.webp', storagePath: 'images/villa-transform-banner.webp', publicUrl: './images/villa-transform-banner.webp', mimeType: 'image/webp', sizeBytes: 86000, width: 1600, height: 700, altText: 'بنر تبدیل وایرفریم به رندر ویلا', caption: 'بنر نوار ابزارها', folder: 'banners' },
-  { id: 'm-12', filename: 'model-split-3d.webp', storagePath: 'images/model-split-3d.webp', publicUrl: './images/model-split-3d.webp', mimeType: 'image/webp', sizeBytes: 91000, width: 1600, height: 1000, altText: 'مدل سه‌بعدی ایزومتریک فضا', caption: 'تصویر معرفی مدلسازی سه‌بعدی', folder: 'software' },
-  { id: 'm-13', filename: 'project-office-exec.webp', storagePath: 'images/project-office-exec.webp', publicUrl: './images/project-office-exec.webp', mimeType: 'image/webp', sizeBytes: 89000, width: 1600, height: 1000, altText: 'فضای استودیو و دفتر مدیریت', caption: 'تصویر درباره ما', folder: 'studio' },
+  { id: 'mr-02-1', filename: 'real-02-view-1.webp', storagePath: 'my-projects/real-02/view-1.webp', publicUrl: './my-projects/real-02/view-1.webp', mimeType: 'image/webp', sizeBytes: 125000, width: 1280, height: 959, altText: 'آشپزخانه مدرن گرم با جزیره فلت‌چوب', caption: 'پروژه آشپزخانه فلت‌چوب — نمای اصلی', folder: 'projects' },
+  { id: 'mr-02-2', filename: 'real-02-view-2.webp', storagePath: 'my-projects/real-02/view-2.webp', publicUrl: './my-projects/real-02/view-2.webp', mimeType: 'image/webp', sizeBytes: 118000, width: 1280, height: 960, altText: 'کافی‌بار قوسی آشپزخانه مدرن', caption: 'پروژه آشپزخانه فلت‌چوب — زاویه سه‌رخ', folder: 'projects' },
+  { id: 'mr-02-3', filename: 'real-02-view-3.webp', storagePath: 'my-projects/real-02/view-3.webp', publicUrl: './my-projects/real-02/view-3.webp', mimeType: 'image/webp', sizeBytes: 113000, width: 1280, height: 959, altText: 'دیوار تجهیزات و یخچال هوشمند', caption: 'پروژه آشپزخانه فلت‌چوب — دیوار تجهیزات', folder: 'projects' },
+  { id: 'mr-05-6', filename: 'real-05-cafe-view-6.webp', storagePath: 'my-projects/real-05-cafe/view-6.webp', publicUrl: './my-projects/real-05-cafe/view-6.webp', mimeType: 'image/webp', sizeBytes: 187000, width: 1280, height: 983, altText: 'کافه روف‌گاردن در نور شب', caption: 'کافه روف‌گاردن — نمای شبانه', folder: 'hero' },
+  { id: 'mr-05-1', filename: 'real-05-cafe-view-1.webp', storagePath: 'my-projects/real-05-cafe/view-1.webp', publicUrl: './my-projects/real-05-cafe/view-1.webp', mimeType: 'image/webp', sizeBytes: 132000, width: 1280, height: 983, altText: 'کانتر قهوه و میز بار سنگی کافه', caption: 'کافه روف‌گاردن — بار داخلی', folder: 'projects' },
+  { id: 'mr-05-2', filename: 'real-05-cafe-view-2.webp', storagePath: 'my-projects/real-05-cafe/view-2.webp', publicUrl: './my-projects/real-05-cafe/view-2.webp', mimeType: 'image/webp', sizeBytes: 106000, width: 1280, height: 984, altText: 'کابینت‌های دودی مات آشپزخانه کافه', caption: 'کافه روف‌گاردن — خط کابینت', folder: 'projects' },
+  { id: 'mr-05-3', filename: 'real-05-cafe-view-3.webp', storagePath: 'my-projects/real-05-cafe/view-3.webp', publicUrl: './my-projects/real-05-cafe/view-3.webp', mimeType: 'image/webp', sizeBytes: 121000, width: 1280, height: 984, altText: 'پنجره سرو کافه رو به تراس', caption: 'کافه روف‌گاردن — پنجره سرو', folder: 'projects' },
+  { id: 'mr-05-4', filename: 'real-05-cafe-view-4.webp', storagePath: 'my-projects/real-05-cafe/view-4.webp', publicUrl: './my-projects/real-05-cafe/view-4.webp', mimeType: 'image/webp', sizeBytes: 124000, width: 1280, height: 983, altText: 'دید به استودیو ورزشی از بار قهوه', caption: 'کافه روف‌گاردن — زاویه داخلی', folder: 'projects' },
+  { id: 'mr-05-5', filename: 'real-05-cafe-view-5.webp', storagePath: 'my-projects/real-05-cafe/view-5.webp', publicUrl: './my-projects/real-05-cafe/view-5.webp', mimeType: 'image/webp', sizeBytes: 182000, width: 1280, height: 983, altText: 'تراس روف‌گاردن کافه در روز', caption: 'کافه روف‌گاردن — نمای روز', folder: 'projects' },
+  { id: 'mr-06-1', filename: 'real-06-classic-view-1.webp', storagePath: 'my-projects/real-06-classic/view-1.webp', publicUrl: './my-projects/real-06-classic/view-1.webp', mimeType: 'image/webp', sizeBytes: 120000, width: 1280, height: 959, altText: 'آشپزخانه نئوکلاسیک و کلاسیک سفید', caption: 'آشپزخانه کلاسیک — نمای متقارن', folder: 'projects' },
+  { id: 'mr-06-2', filename: 'real-06-classic-view-2.webp', storagePath: 'my-projects/real-06-classic/view-2.webp', publicUrl: './my-projects/real-06-classic/view-2.webp', mimeType: 'image/webp', sizeBytes: 135000, width: 1280, height: 959, altText: 'کابینت مشبک حصیری و سرستون دکوری', caption: 'آشپزخانه کلاسیک — زون سینک', folder: 'projects' },
+  { id: 'mr-06-3', filename: 'real-06-classic-view-3.webp', storagePath: 'my-projects/real-06-classic/view-3.webp', publicUrl: './my-projects/real-06-classic/view-3.webp', mimeType: 'image/webp', sizeBytes: 108000, width: 1280, height: 959, altText: 'کافی‌بار چوب بلوط شیاردار', caption: 'آشپزخانه کلاسیک — کافی‌بار بلوط', folder: 'projects' },
+  { id: 'mr-06-4', filename: 'real-06-classic-view-4.webp', storagePath: 'my-projects/real-06-classic/view-4.webp', publicUrl: './my-projects/real-06-classic/view-4.webp', mimeType: 'image/webp', sizeBytes: 156000, width: 1280, height: 960, altText: 'ستون فرهای کلاسیک و یخچال سفید', caption: 'آشپزخانه کلاسیک — دیوار تجهیزات', folder: 'projects' },
+  { id: 'mr-04-1', filename: 'real-04-spa-view-1.webp', storagePath: 'my-projects/real-04-spa/view-1.webp', publicUrl: './my-projects/real-04-spa/view-1.webp', mimeType: 'image/webp', sizeBytes: 182000, width: 1280, height: 1218, altText: 'اتاق ماساژ و اسپا با میکروسمنت', caption: 'اتاق ماساژ و اسپا — نمای اصلی', folder: 'projects' },
+  { id: 'mr-04-2', filename: 'real-04-spa-view-2.webp', storagePath: 'my-projects/real-04-spa/view-2.webp', publicUrl: './my-projects/real-04-spa/view-2.webp', mimeType: 'image/webp', sizeBytes: 193000, width: 1280, height: 1218, altText: 'کمد دیواری تمام‌چوب اسپا', caption: 'اتاق ماساژ و اسپا — نمای مقابل', folder: 'projects' },
+  { id: 'mr-04-3', filename: 'real-04-spa-view-3.webp', storagePath: 'my-projects/real-04-spa/view-3.webp', publicUrl: './my-projects/real-04-spa/view-3.webp', mimeType: 'image/webp', sizeBytes: 129000, width: 1024, height: 974, altText: 'کنسول روشویی چوب بلوط اسپا', caption: 'اتاق ماساژ و اسپا — روشویی متقارن', folder: 'studio' },
+  { id: 'mr-01-1', filename: 'real-01-view-1.webp', storagePath: 'my-projects/real-01/view-1.webp', publicUrl: './my-projects/real-01/view-1.webp', mimeType: 'image/webp', sizeBytes: 70000, width: 1280, height: 959, altText: 'آشپزخانه نئوکلاسیک گردویی با کافی‌بار قوسی', caption: 'آشپزخانه گردویی — نمای روبه‌رو', folder: 'projects' },
+  { id: 'mr-01-2', filename: 'real-01-view-2.webp', storagePath: 'my-projects/real-01/view-2.webp', publicUrl: './my-projects/real-01/view-2.webp', mimeType: 'image/webp', sizeBytes: 82000, width: 1280, height: 959, altText: 'ضلع سینک آشپزخانه گردویی', caption: 'آشپزخانه گردویی — زاویه سینک', folder: 'projects' },
+  { id: 'mr-01-3', filename: 'real-01-view-3.webp', storagePath: 'my-projects/real-01/view-3.webp', publicUrl: './my-projects/real-01/view-3.webp', mimeType: 'image/webp', sizeBytes: 81000, width: 1280, height: 959, altText: 'قاب گردویی یخچال و فر توکار', caption: 'آشپزخانه گردویی — یخچال و فر', folder: 'projects' },
+  { id: 'mr-03-1', filename: 'real-03-view-1.webp', storagePath: 'my-projects/real-03/view-1.webp', publicUrl: './my-projects/real-03/view-1.webp', mimeType: 'image/webp', sizeBytes: 129000, width: 1280, height: 959, altText: 'آشپزخانه مدرن با کاشی سنتی و قوس چوبی', caption: 'آشپزخانه کاشی سنتی — نمای سینک', folder: 'projects' },
+  { id: 'mr-03-2', filename: 'real-03-view-2.webp', storagePath: 'my-projects/real-03/view-2.webp', publicUrl: './my-projects/real-03/view-2.webp', mimeType: 'image/webp', sizeBytes: 94000, width: 1280, height: 958, altText: 'شلف‌های دیواری باز بلوط با براکت مشکی', caption: 'آشپزخانه کاشی سنتی — زاویه شلف‌ها', folder: 'projects' },
 ];

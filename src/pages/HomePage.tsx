@@ -362,7 +362,7 @@ export const HomePage: React.FC = () => {
                     </div>
                     <div className="absolute inset-x-0 bottom-0 p-4 text-right">
                       <span className="text-[10px] font-medium text-gold-light">
-                        {proj.category} · {String(proj.areaSqm).includes('متر') ? proj.areaSqm : `${proj.areaSqm} م²`}
+                        {proj.category} · {String(proj.areaSqm).trim() && /^\d+([.,]\d+)?$/.test(String(proj.areaSqm).trim()) ? `${proj.areaSqm} م²` : proj.areaSqm}
                       </span>
                       <h3 className="mt-1 text-sm font-bold text-ivory transition-colors group-hover:text-gold">
                         {proj.title}
@@ -449,8 +449,8 @@ export const HomePage: React.FC = () => {
             </div>
             <div className="relative order-1 aspect-[16/10] w-full overflow-hidden sm:order-2 sm:aspect-auto sm:h-full">
               <img
-                src={assetUrl('my-projects/04-project-master-suite/cover.webp')}
-                alt="نمونه طراحی داخلی استودیو مهدیس جلیلیان"
+                src={assetUrl(studioSec?.image || 'my-projects/real-04-spa/view-3.webp')}
+                alt={studioSec?.imageAlt || 'نمونه طراحی داخلی استودیو مهدیس جلیلیان'}
                 className="h-full w-full object-cover object-center transition-transform duration-700 hover:scale-105"
               />
             </div>

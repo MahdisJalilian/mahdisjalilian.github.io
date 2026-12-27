@@ -71,7 +71,7 @@ export const AdminBlogEditor: React.FC<AdminBlogEditorProps> = ({ onToast, initi
     title: '',
     excerpt: '',
     contentHtml: '<h2>عنوان بخش اول</h2>\n<p>متن مقاله خود را اینجا بنویسید...</p>',
-    featuredImage: './my-projects/01-project-living-luxury/cover.webp',
+    featuredImage: './my-projects/real-02/view-1.webp',
     featuredAlt: '',
     authorName: settings.brand.designerFullName || 'مهدیس جلیلیان',
     categoryId: categories[0]?.id ?? null,

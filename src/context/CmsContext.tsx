@@ -36,7 +36,7 @@ import {
   seedCmsDefaultsToSupabase,
 } from '../services/cmsApi';
 
-const CACHE_KEY = 'mahdis_jalilian_cms_cache_v1';
+const CACHE_KEY = 'mahdis_jalilian_cms_cache_v2';
 
 interface CachedCmsState {
   settings: CmsSettings;

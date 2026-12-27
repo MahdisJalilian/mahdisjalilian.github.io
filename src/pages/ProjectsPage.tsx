@@ -237,7 +237,9 @@ export const ProjectsPage: React.FC = () => {
                       <div>
                         <div className="mb-2 flex flex-wrap items-center gap-3 text-[11px] text-taupe">
                           <span className="tabular-nums">
-                            {String(proj.areaSqm).includes('متر') ? proj.areaSqm : `${proj.areaSqm} مترمربع`}
+                            {/^\d+([.,]\d+)?$/.test(String(proj.areaSqm).trim())
+                              ? `${proj.areaSqm} مترمربع`
+                              : proj.areaSqm}
                           </span>
                           <span className="inline-flex items-center gap-1 tabular-nums">
                             <Calendar className="h-3.5 w-3.5 text-gold-dark" /> سال {proj.year}
