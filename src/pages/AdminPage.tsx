@@ -133,8 +133,15 @@ export const AdminPage: React.FC = () => {
     e.preventDefault();
     if (!supabase) return;
     setAuthBusy(true);
+    const rawId = emailInput.trim().toLowerCase();
+    // Convenience alias: allow signing in with "admin" without changing server-side Supabase Auth
+    const resolvedEmail = rawId.includes('@')
+      ? rawId
+      : rawId === 'admin'
+      ? 'admin@mahdisjalilian.com'
+      : rawId;
     const { error } = await supabase.auth.signInWithPassword({
-      email: emailInput.trim(),
+      email: resolvedEmail,
       password: passInput,
     });
     setAuthBusy(false);
@@ -221,17 +228,17 @@ export const AdminPage: React.FC = () => {
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label htmlFor="cms-login-email" className="mb-1.5 block text-xs font-bold text-[#252525]">
-                ایمیل مدیر
+                نام کاربری یا ایمیل مدیر
               </label>
               <input
                 id="cms-login-email"
-                type="email"
+                type="text"
                 dir="ltr"
                 required
                 autoComplete="username"
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
-                placeholder="admin@mahdisjalilian.com"
+                placeholder="admin یا admin@mahdisjalilian.com"
                 className="w-full rounded-xl border border-[#DDD7CE] bg-[#F7F6F2] px-4 py-3 text-left text-sm text-[#252525] outline-none focus:border-[#A58B68]"
               />
             </div>
