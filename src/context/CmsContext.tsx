@@ -35,8 +35,9 @@ import {
   deleteMediaItemById,
   seedCmsDefaultsToSupabase,
 } from '../services/cmsApi';
+import { isAdminSessionExpired, clearAdminLogin } from '../utils/adminSession';
 
-const CACHE_KEY = 'mahdis_jalilian_cms_cache_v2';
+const CACHE_KEY = 'mahdis_jalilian_cms_cache_v3';
 
 interface CachedCmsState {
   settings: CmsSettings;
@@ -171,27 +172,77 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     document.documentElement.style.setProperty('--studio-gold', settings.theme.gold);
   }, [settings.theme]);
 
-  // Auth listener
+  // Auth listener with strict 30-hour maximum cached session duration
   useEffect(() => {
     if (!supabase) {
       setAuthChecked(true);
       return;
     }
-    supabase.auth.getUser().then(({ data }) => {
+    const client = supabase;
+    const expireSession = async () => {
+      clearAdminLogin();
+      setUserEmail(null);
+      setUserId(null);
+      setUserRole('public');
+      try {
+        await client.auth.signOut();
+      } catch {
+        // local session state is already cleared
+      }
+    };
+
+    client.auth.getUser().then(async ({ data }) => {
       const u = data.user;
-      setUserEmail(u?.email ?? null);
-      setUserId(u?.id ?? null);
-      setUserRole(u ? resolveRole(u.app_metadata as Record<string, unknown>) : 'public');
+      if (u && isAdminSessionExpired()) {
+        await expireSession();
+      } else {
+        setUserEmail(u?.email ?? null);
+        setUserId(u?.id ?? null);
+        setUserRole(u ? resolveRole(u.app_metadata as Record<string, unknown>) : 'public');
+      }
       setAuthChecked(true);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_ev, session) => {
+
+    const { data: sub } = client.auth.onAuthStateChange((ev, session) => {
+      if (ev === 'SIGNED_OUT') {
+        clearAdminLogin();
+        setUserEmail(null);
+        setUserId(null);
+        setUserRole('public');
+        return;
+      }
       const u = session?.user;
+      // Check expiry on restored/refreshed sessions, never racing a brand-new SIGNED_IN call
+      if (u && (ev === 'INITIAL_SESSION' || ev === 'TOKEN_REFRESHED') && isAdminSessionExpired()) {
+        void expireSession();
+        return;
+      }
       setUserEmail(u?.email ?? null);
       setUserId(u?.id ?? null);
       setUserRole(u ? resolveRole(u.app_metadata as Record<string, unknown>) : 'public');
     });
     return () => sub.subscription.unsubscribe();
   }, []);
+
+  // Periodic expiry check so an idle open admin tab signs out right at 30 hours
+  useEffect(() => {
+    if (!supabase || !userEmail) return;
+    const client = supabase;
+    const timer = window.setInterval(async () => {
+      if (isAdminSessionExpired()) {
+        clearAdminLogin();
+        setUserEmail(null);
+        setUserId(null);
+        setUserRole('public');
+        try {
+          await client.auth.signOut();
+        } catch {
+          // ignore sign-out network error
+        }
+      }
+    }, 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, [userEmail]);
 
   const refreshAll = useCallback(async () => {
     if (!supabase) return;

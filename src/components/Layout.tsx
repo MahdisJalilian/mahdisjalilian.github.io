@@ -15,10 +15,12 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { useCms } from '../context/CmsContext';
+import { sanitizeSafeExternalUrl } from '../utils/security';
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { settings } = useCms();
   const brand = settings.brand;
+  const safeMapUrl = sanitizeSafeExternalUrl(brand.mapUrl);
   const headerLinks = settings.headerNav.filter((n) => n.enabled);
   const footerLinks = settings.footerNav.filter((n) => n.enabled);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -280,7 +282,18 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <ul className="space-y-4 text-sm text-concrete">
                 <li className="flex items-start gap-3">
                   <MapPin className="mt-1 h-4 w-4 shrink-0 text-gold" />
-                  <span>{brand.address}</span>
+                  {safeMapUrl ? (
+                    <a
+                      href={safeMapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="transition hover:text-gold"
+                    >
+                      {brand.address}
+                    </a>
+                  ) : (
+                    <span>{brand.address}</span>
+                  )}
                 </li>
                 <li className="flex items-center gap-3">
                   <Phone className="h-4 w-4 shrink-0 text-gold" />

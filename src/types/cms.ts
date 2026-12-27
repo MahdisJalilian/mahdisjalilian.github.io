@@ -18,6 +18,7 @@ export interface CmsBrandSettings {
   phone: string;
   email: string;
   address: string;
+  mapUrl?: string;
   whatsapp: string;
   workingHours: string;
   instagramUrl: string;

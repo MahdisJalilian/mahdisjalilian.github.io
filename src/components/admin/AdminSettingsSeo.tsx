@@ -316,6 +316,17 @@ export const AdminSettingsSeo: React.FC<{
               />
             </div>
             <div className="sm:col-span-2">
+              <label className="mb-1 block text-[11px] font-semibold text-[#77736D]">لینک گوگل مپ (مسیریابی دفتر)</label>
+              <input
+                type="url"
+                dir="ltr"
+                placeholder="https://maps.app.goo.gl/..."
+                value={draft.brand.mapUrl ?? ''}
+                onChange={(e) => setDraft({ ...draft, brand: { ...draft.brand, mapUrl: e.target.value } })}
+                className="w-full rounded-xl border border-[#DDD7CE] bg-[#F7F6F2] px-3.5 py-2 text-left font-mono text-xs text-[#252525]"
+              />
+            </div>
+            <div className="sm:col-span-2">
               <label className="mb-1 block text-[11px] font-semibold text-[#77736D]">بیوگرافی فوتر</label>
               <textarea
                 rows={3}

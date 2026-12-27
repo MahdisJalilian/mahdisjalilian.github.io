@@ -122,7 +122,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     designerFullName: 'مهدیس جلیلیان',
     phone: '+98 21 0000 0000',
     email: 'studio@mahdisjalilian.example',
-    address: 'تهران، منطقه ۱ — استودیو معماری داخلی مهدیس جلیلیان (قابل ویرایش)',
+    address: 'کرمانشاه، بلوار مصطفی امامی، خیابان بیابانی (دفتر دکوراسیون داخلی آتریم)',
     whatsapp: '989000000000',
     workingHours: 'شنبه تا چهارشنبه: ۹:۳۰ تا ۱۸:۳۰',
     footerBio:
@@ -207,7 +207,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
   palettes: DEFAULT_PALETTES,
 };
 
-const STORAGE_KEY = 'mahdis_jalilian_studio_cms_v4';
+const STORAGE_KEY = 'mahdis_jalilian_studio_cms_v5';
 
 interface SiteContentContextValue {
   content: SiteContentData;

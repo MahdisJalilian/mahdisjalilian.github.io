@@ -57,6 +57,20 @@ export function sanitizeSafeImageUrl(url: string): string {
   return '';
 }
 
+export function sanitizeSafeExternalUrl(url: string | undefined): string {
+  const trimmed = (url || '').trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch {
+    return '';
+  }
+  return '';
+}
+
 export function normalizeDigitsForPhone(raw: string): string {
   return raw.replace(/[^0-9]/g, '').slice(0, 16);
 }

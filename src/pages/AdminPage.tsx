@@ -34,6 +34,11 @@ import { AdminPalettesManager } from '../components/admin/AdminPalettesManager';
 import { AdminSettingsSeo } from '../components/admin/AdminSettingsSeo';
 import { AdminRevisionsUsers } from '../components/admin/AdminRevisionsUsers';
 import { usePageSeo } from '../utils/usePageSeo';
+import {
+  recordAdminLogin,
+  clearAdminLogin,
+  getAdminSessionRemainingLabel,
+} from '../utils/adminSession';
 
 type TabId =
   | 'dashboard'
@@ -154,10 +159,12 @@ export const AdminPage: React.FC = () => {
       return;
     }
     setPassInput('');
-    showToast('خوش آمدید! اتصال امن به CMS برقرار شد.');
+    recordAdminLogin();
+    showToast('خوش آمدید! اتصال امن به CMS برقرار شد (معتبر تا ۳۰ ساعت).');
   };
 
   const handleLogout = async () => {
+    clearAdminLogin();
     if (supabase) await supabase.auth.signOut();
     showToast('از پنل مدیریت خارج شدید.');
   };
@@ -353,6 +360,11 @@ export const AdminPage: React.FC = () => {
             <div className="min-w-0">
               <div dir="ltr" className="truncate font-mono text-[#C5A16B]">{userEmail}</div>
               <div className="text-white/50">{userRole}</div>
+              {getAdminSessionRemainingLabel() && (
+                <div className="mt-0.5 text-[9px] text-white/45">
+                  اعتبار نشست: {getAdminSessionRemainingLabel()}
+                </div>
+              )}
             </div>
             <button type="button" onClick={handleLogout} title="خروج" className="mr-2 text-white/60 hover:text-red-400">
               <LogOut className="h-4 w-4" />

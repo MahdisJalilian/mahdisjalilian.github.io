@@ -7,6 +7,7 @@ import {
   Phone,
   Mail,
   MapPin,
+  ExternalLink,
   MessageCircle,
   Clock,
   Info,
@@ -16,7 +17,7 @@ import { SoftwareBadgeIcon } from '../components/SoftwareLogos';
 import { BrandLogo } from '../components/BrandLogo';
 import { useCms } from '../context/CmsContext';
 import { resolveSafeImage } from '../utils/resolveImage';
-import { normalizeDigitsForPhone } from '../utils/security';
+import { normalizeDigitsForPhone, sanitizeSafeExternalUrl } from '../utils/security';
 import { usePageSeo } from '../utils/usePageSeo';
 
 export const AboutContactPage: React.FC = () => {
@@ -39,6 +40,7 @@ export const AboutContactPage: React.FC = () => {
     `سلام وقت بخیر، برای مشاوره و ثبت سفارش طراحی داخلی در استودیو ${brand.designerFullName} پیام می‌دهم.`
   );
   const waHref = `https://wa.me/${waDigits}?text=${waMessage}`;
+  const safeMapUrl = sanitizeSafeExternalUrl(brand.mapUrl);
 
   const content = {
     brand,
@@ -277,11 +279,33 @@ export const AboutContactPage: React.FC = () => {
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gold/20 text-gold-dark">
                       <MapPin className="h-4 w-4" />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <div className="text-xs font-semibold text-taupe">آدرس استودیو</div>
-                      <div className="text-xs font-medium leading-6 text-charcoal">
-                        {content.brand.address}
-                      </div>
+                      {safeMapUrl ? (
+                        <>
+                          <a
+                            href={safeMapUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="block text-xs font-medium leading-6 text-charcoal transition hover:text-gold-dark"
+                          >
+                            {content.brand.address}
+                          </a>
+                          <a
+                            href={safeMapUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-gold/45 bg-gold/10 px-3 py-1.5 text-[11px] font-bold text-gold-dark transition hover:bg-gold hover:text-charcoal"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            <span>مشاهده روی نقشه گوگل</span>
+                          </a>
+                        </>
+                      ) : (
+                        <div className="text-xs font-medium leading-6 text-charcoal">
+                          {content.brand.address}
+                        </div>
+                      )}
                     </div>
                   </li>
 
