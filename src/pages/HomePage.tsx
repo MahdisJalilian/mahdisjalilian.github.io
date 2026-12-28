@@ -111,7 +111,7 @@ export const HomePage: React.FC = () => {
       <section
         onMouseEnter={() => setHeroPaused(true)}
         onMouseLeave={() => setHeroPaused(false)}
-        className="relative flex w-full flex-col overflow-hidden bg-charcoal pt-[70px] lg:h-[88vh] lg:min-h-[620px] lg:max-h-[860px] lg:flex-row lg:pt-0"
+        className="relative flex w-full flex-col overflow-hidden bg-charcoal lg:min-h-[calc(100svh-80px)] lg:max-h-[820px] lg:flex-row lg:py-16"
       >
         {/* Background / Top Image Frame */}
         <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-[#121417] sm:aspect-[16/9] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full">
@@ -141,33 +141,33 @@ export const HomePage: React.FC = () => {
             <circle cx="1180" cy="560" r="140" stroke="#C5A16B" strokeWidth="0.6" className="animate-arch-line" />
           </svg>
 
-          {/* Mobile slide tag + counter inside bottom of photo */}
+          {/* Mobile slide counter + tag inside bottom of photo */}
           <div className="absolute inset-x-3 bottom-3 z-10 flex items-center justify-between gap-2 lg:hidden">
-            <span className="max-w-[58%] truncate rounded-full border border-white/15 bg-[#17191C]/80 px-3 py-1 text-[10px] font-medium text-ivory/90 backdrop-blur-md">
-              {activeSlide.tag}
-            </span>
-            <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-[#17191C]/80 p-1 backdrop-blur-md">
+            <div dir="ltr" className="flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-[#17191C]/85 p-1 backdrop-blur-md">
               <button
                 type="button"
                 onClick={prevHero}
-                className="flex h-7 w-7 items-center justify-center rounded-full text-ivory transition active:bg-gold active:text-charcoal"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-ivory transition active:bg-gold active:text-charcoal"
                 aria-label="اسلاید قبلی"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronLeft className="h-4 w-4" />
               </button>
-              <span className="px-1 font-mono text-[11px] font-bold text-gold tabular-nums">
+              <span className="px-1.5 font-mono text-[11px] font-bold text-gold tabular-nums">
                 {activeSlide.id}
                 <span className="text-white/40"> / 0{slides.length}</span>
               </span>
               <button
                 type="button"
                 onClick={nextHero}
-                className="flex h-7 w-7 items-center justify-center rounded-full text-ivory transition active:bg-gold active:text-charcoal"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-ivory transition active:bg-gold active:text-charcoal"
                 aria-label="اسلاید بعدی"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronRight className="h-4 w-4" />
               </button>
             </div>
+            <span className="min-w-0 truncate rounded-full border border-white/15 bg-[#17191C]/85 px-3 py-1.5 text-[10px] font-medium text-ivory/90 backdrop-blur-md">
+              {activeSlide.tag.replace(/^مهدیس جلیلیان\s*·\s*/, '')}
+            </span>
           </div>
         </div>
 
@@ -271,7 +271,7 @@ export const HomePage: React.FC = () => {
       <section className="relative border-y border-charcoal-border bg-[#141619]">
         <div className="mx-auto grid max-w-[1440px] items-center gap-5 px-5 py-6 sm:px-8 lg:grid-cols-12 lg:gap-6 lg:px-12 lg:py-0">
           <div className="flex flex-col items-center gap-4 lg:col-span-5 lg:flex-row lg:justify-start lg:gap-7 lg:py-2">
-            <span className="text-xs font-semibold text-ivory/90 sm:text-sm">
+            <span className="shrink-0 whitespace-nowrap text-xs font-semibold text-ivory/90 sm:text-sm">
               {content.home.toolsLabel}
             </span>
             <div className="grid w-full max-w-sm grid-cols-4 gap-3 sm:max-w-none sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-6">

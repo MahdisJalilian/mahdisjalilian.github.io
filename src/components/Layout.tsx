@@ -71,7 +71,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
           scrolled || !isHome
             ? 'border-b border-charcoal-border bg-[#17191C]/95 shadow-lg backdrop-blur-md'
-            : 'border-b border-white/10 bg-[#17191C]/85 backdrop-blur-sm'
+            : 'border-b border-white/10 bg-[#17191C]'
         }`}
       >
         <div className="mx-auto flex h-[70px] max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-8 lg:h-[78px] lg:gap-4 lg:px-10">
@@ -143,7 +143,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           className="fixed inset-0 z-50 flex justify-end lg:hidden"
         >
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-black/85 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-10 flex h-full w-full max-w-[310px] flex-col border-r border-charcoal-border bg-[#14161A] shadow-2xl">
@@ -194,17 +194,17 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       <main
         id="main-content"
         tabIndex={-1}
-        className={isHome ? 'flex-1 outline-none animate-page-reveal' : 'flex-1 pt-[70px] outline-none animate-page-reveal lg:pt-[78px]'}
+        className="flex-1 pt-[72px] outline-none animate-page-reveal lg:pt-[80px]"
       >
         {children}
       </main>
 
-      {/* Floating Scroll-to-Top Button */}
+      {/* Floating Scroll-to-Top Button (subtle & appears only after deeper scroll) */}
       <button
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         aria-label="بازگشت به بالای صفحه"
-        className={`fixed bottom-5 left-5 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-gold/55 bg-[#17191C]/95 text-gold shadow-lg backdrop-blur-md transition-all duration-300 hover:bg-gold hover:text-charcoal ${
-          scrolled ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
+        className={`fixed bottom-4 left-4 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-gold/55 bg-[#17191C]/92 text-gold shadow-lg backdrop-blur-md transition-all duration-300 hover:bg-gold hover:text-charcoal ${
+          scrollProgress > 18 ? 'translate-y-0 opacity-95' : 'pointer-events-none translate-y-4 opacity-0'
         }`}
       >
         <ArrowUp className="h-4 w-4" />

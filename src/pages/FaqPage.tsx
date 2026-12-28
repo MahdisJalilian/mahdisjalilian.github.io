@@ -56,7 +56,7 @@ export const FaqPage: React.FC = () => {
         <div className="relative mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
           <Link
             to="/"
-            className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-charcoal-soft px-4 py-1.5 text-xs text-ivory/85 transition hover:border-gold hover:text-gold"
+            className="mb-5 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/15 bg-charcoal-soft px-4 py-2 text-xs text-ivory/85 transition hover:border-gold hover:text-gold"
           >
             <ArrowRight className="h-3.5 w-3.5" />
             بازگشت به خانه

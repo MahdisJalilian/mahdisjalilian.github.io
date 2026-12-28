@@ -167,8 +167,8 @@ export const FaqProcessSection: React.FC<FaqProcessSectionProps> = ({
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="جستجو در سوالات متداول (مثلاً پرداخت، زمان تحویل، بازسازی)..."
-                  className="w-full rounded-xl border border-charcoal/15 bg-white py-3 pr-11 pl-4 text-xs text-charcoal outline-none transition focus:border-gold"
+                  placeholder="جستجو در سوالات متداول..."
+                  className="w-full rounded-xl border border-charcoal/15 bg-white py-3.5 pr-11 pl-4 text-xs text-charcoal outline-none transition focus:border-gold"
                 />
               </div>
 
@@ -178,7 +178,7 @@ export const FaqProcessSection: React.FC<FaqProcessSectionProps> = ({
                     key={cat}
                     type="button"
                     onClick={() => setActiveCat(cat)}
-                    className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                    className={`min-h-[40px] rounded-full px-4 py-2 text-xs font-bold transition ${
                       activeCat === cat
                         ? 'bg-charcoal text-ivory'
                         : 'border border-charcoal/15 bg-white text-charcoal/75 hover:border-gold'
