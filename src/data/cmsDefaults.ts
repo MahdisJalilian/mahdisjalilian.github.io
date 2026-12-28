@@ -1,6 +1,7 @@
 import { PROJECTS } from './projects';
 import { STUDIO_SERVICES } from './services';
 import { SOFTWARE_TOOLS } from './software';
+import { DEFAULT_FAQ_ITEMS } from './faq';
 import type {
   CmsSettings,
   CmsPage,
@@ -45,6 +46,7 @@ export const DEFAULT_CMS_SETTINGS: CmsSettings = {
     { id: 'f-services', label: 'خدمات طراحی داخلی', to: '/services', enabled: true },
     { id: 'f-software', label: 'نرم‌افزارها و تخصص‌ها', to: '/software', enabled: true },
     { id: 'f-blog', label: 'مجله معماری', to: '/blog', enabled: true },
+    { id: 'f-faq', label: 'سوالات متداول و پرداخت', to: '/faq', enabled: true },
     { id: 'f-about', label: 'درباره و تماس', to: '/about-contact', enabled: true },
   ],
   theme: {
@@ -57,11 +59,11 @@ export const DEFAULT_CMS_SETTINGS: CmsSettings = {
   seoDefaults: {
     siteTitle: 'استودیو معماری داخلی مهدیس جلیلیان | طراحی داخلی و رندرینگ سه‌بعدی',
     metaDescription:
-      'استودیو معماری داخلی مهدیس جلیلیان — طراحی داخلی لوکس مسکونی، ویلایی، آشپزخانه، اداری و تجاری با رندرینگ واقع‌گرایانه V-Ray و مدلسازی حرفه‌ای.',
-    defaultOgImage: './my-projects/real-02/view-1.webp',
+      'استودیو معماری داخلی مهدیس جلیلیان در کرمانشاه — طراحی داخلی مدرن مسکونی، آشپزخانه، ویلا، کافه و اسپا با رندرینگ واقع‌گرایانه V-Ray، مشاوره آنلاین سراسر ایران و پرداخت مرحله‌ای شفاف.',
+    defaultOgImage: 'https://mahdisjalilian.github.io/my-projects/real-02/view-1.webp',
     twitterHandle: '',
   },
-  robotsTxt: 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /#/admin\n',
+  robotsTxt: 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /#/admin\n\nSitemap: https://mahdisjalilian.github.io/sitemap.xml\n',
 };
 
 export const DEFAULT_CMS_PAGES: CmsPage[] = [
@@ -432,6 +434,35 @@ export const DEFAULT_CMS_PAGES: CmsPage[] = [
         heading: 'مجله',
         headingHighlight: 'معماری داخلی',
         subheading: 'یادداشت‌های تخصصی درباره تناسبات فضا، انتخاب متریال‌های ماندگار، نورپردازی لایه‌ای و سبک‌های معاصر.',
+      },
+    ],
+  },
+  {
+    id: 'page-faq',
+    slug: 'faq',
+    title: 'سوالات متداول و فرآیند همکاری',
+    description: 'پاسخ شفاف به سوالات کارفرمایان درباره هزینه، پرداخت مرحله‌ای، زمان تحویل و طراحی آنلاین/حضوری',
+    seoTitle: 'سوالات متداول، هزینه و فرآیند همکاری | استودیو مهدیس جلیلیان',
+    seoDescription:
+      'پاسخ به سوالات متداول درباره هزینه طراحی داخلی، پرداخت مرحله‌ای شفاف، زمان تحویل و همکاری آنلاین و حضوری در استودیو مهدیس جلیلیان (کرمانشاه).',
+    seoCanonical: 'https://mahdisjalilian.github.io/faq.html',
+    ogImage: 'https://mahdisjalilian.github.io/my-projects/real-02/view-1.webp',
+    noIndex: false,
+    status: 'published',
+    sections: [
+      {
+        id: 'faq-list',
+        type: 'text',
+        label: 'لیست سوالات متداول (قابل ویرایش و متصل به اسکیمای FAQPage)',
+        enabled: true,
+        background: 'ivory',
+        heading: 'سوالات متداول پیش از شروع پروژه',
+        items: DEFAULT_FAQ_ITEMS.map((it) => ({
+          id: it.id,
+          title: it.question,
+          description: it.answer,
+          category: it.category,
+        })),
       },
     ],
   },

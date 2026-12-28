@@ -11,9 +11,14 @@ import {
   CheckCircle2,
   Palette,
   Menu,
+  Copy,
+  ExternalLink,
+  AlertTriangle,
+  Sparkles,
 } from 'lucide-react';
 import { useCms } from '../../context/CmsContext';
 import type { CmsSettings, NavItem } from '../../types/cms';
+import { DEFAULT_FAQ_ITEMS, buildFaqJsonLd } from '../../data/faq';
 
 export const AdminSettingsSeo: React.FC<{
   mode: 'settings' | 'seo';
@@ -34,19 +39,13 @@ export const AdminSettingsSeo: React.FC<{
   };
 
   const downloadSitemap = () => {
-    const base = window.location.origin;
+    const base = 'https://mahdisjalilian.github.io';
     const urls = [
-      `${base}/#/`,
-      `${base}/#/projects`,
-      `${base}/#/services`,
-      `${base}/#/software`,
-      `${base}/#/blog`,
-      `${base}/#/about-contact`,
-      ...publishedProjects.map((p) => `${base}/#/projects/${p.slug}`),
-      ...publishedPosts.map((p) => `${base}/#/blog/${p.slug}`),
+      { loc: `${base}/`, priority: '1.0', freq: 'weekly' },
+      { loc: `${base}/faq.html`, priority: '0.9', freq: 'monthly' },
     ];
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-      .map((u) => `  <url><loc>${u}</loc></url>`)
+      .map((u) => `  <url>\n    <loc>${u.loc}</loc>\n    <changefreq>${u.freq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`)
       .join('\n')}\n</urlset>`;
     const blob = new Blob([xml], { type: 'application/xml' });
     const a = document.createElement('a');
@@ -54,12 +53,104 @@ export const AdminSettingsSeo: React.FC<{
     a.download = 'sitemap.xml';
     a.click();
     URL.revokeObjectURL(a.href);
-    onToast('فایل sitemap.xml تولید و دانلود شد.');
+    onToast('فایل sitemap.xml استاندارد (بدون # fragment) تولید و دانلود شد.');
+  };
+
+  const copyFaqSchema = async () => {
+    const faqPage = pages.find((p) => p.slug === 'faq');
+    const faqSec = faqPage?.sections.find((s) => s.id === 'faq-list');
+    const faqItems =
+      faqSec?.items && faqSec.items.length > 0
+        ? faqSec.items.map((it) => ({
+            id: it.id,
+            category: (it.category as 'فرآیند و زمان') || 'فرآیند و زمان',
+            question: it.title,
+            answer: it.description || '',
+          }))
+        : DEFAULT_FAQ_ITEMS;
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(buildFaqJsonLd(faqItems), null, 2));
+      onToast('اسکیمای JSON-LD مربوط به FAQPage کپی شد.');
+    } catch {
+      onToast('کپی خودکار پشتیبانی نشد.', 'err');
+    }
   };
 
   if (mode === 'seo') {
+    const titleLen = draft.seoDefaults.siteTitle.trim().length;
+    const descLen = draft.seoDefaults.metaDescription.trim().length;
+    const ogAbs = /^https:\/\//i.test(draft.seoDefaults.defaultOgImage.trim());
+    const robotsOk = /Sitemap:\s*https:\/\//i.test(draft.robotsTxt);
+    const faqPage = pages.find((p) => p.slug === 'faq');
+    const hasFaqItems = Boolean(faqPage?.sections.some((s) => s.id === 'faq-list' && (s.items?.length ?? 0) >= 3));
+    const hasMap = /^https:\/\//i.test(draft.brand.mapUrl || '');
+    const auditChecks = [
+      { ok: titleLen >= 30 && titleLen <= 70, label: `طول عنوان پیش‌فرض (${titleLen} کاراکتر)`, hint: 'محدوده ایده‌آل: ۳۰ تا ۷۰ کاراکتر' },
+      { ok: descLen >= 100 && descLen <= 180, label: `طول توضیحات متا (${descLen} کاراکتر)`, hint: 'محدوده ایده‌آل: ۱۰۰ تا ۱۸۰ کاراکتر' },
+      { ok: ogAbs, label: 'تصویر Open Graph با آدرس کامل HTTPS', hint: 'برای پیش‌نمایش درست در گوگل، تلگرام و واتساپ' },
+      { ok: robotsOk, label: 'آدرس مطلق Sitemap در robots.txt', hint: 'مثال: Sitemap: https://mahdisjalilian.github.io/sitemap.xml' },
+      { ok: hasFaqItems, label: 'صفحه و اسکیمای FAQPage آماده و دارای ≥۳ سوال', hint: 'موجود در /faq.html و #/faq' },
+      { ok: hasMap, label: 'لینک گوگل مپ برای LocalBusiness Schema', hint: 'اتصال دفتر کرمانشاه به نتایج محلی گوگل' },
+    ];
+    const seoScore = Math.round((auditChecks.filter((c) => c.ok).length / auditChecks.length) * 100);
     return (
       <div className="space-y-6">
+        {/* Real-time Technical SEO Analyzer */}
+        <div className="rounded-2xl border border-[#C9BBA7] bg-[#FFFBF2] p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-[#A58B68]" />
+                <h2 className="text-base font-extrabold text-[#252525]">تحلیلگر زنده سئو و اسکیمای گوگل</h2>
+              </div>
+              <p className="mt-1 text-xs text-[#77736D]">بررسی خودکار فنی برای شانس بیشتر نمایش در گوگل و Rich Results (`FAQPage` + `LocalBusiness`).</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="rounded-xl bg-[#252525] px-4 py-2 text-center text-[#F7F6F2]">
+                <div className="text-[10px] text-[#C5A16B]">امتیاز فنی</div>
+                <div className="font-mono text-xl font-black tabular-nums">{seoScore}%</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {auditChecks.map((c) => (
+              <div key={c.label} className={`flex items-start gap-2.5 rounded-xl border p-3 text-xs ${c.ok ? 'border-emerald-200 bg-white text-[#252525]' : 'border-amber-200 bg-amber-50 text-amber-900'}`}>
+                {c.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" /> : <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />}
+                <div>
+                  <div className="font-bold">{c.label}</div>
+                  <div className="text-[10px] text-[#77736D]">{c.hint}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-2 pt-1">
+            <button type="button" onClick={copyFaqSchema} className="inline-flex items-center gap-1.5 rounded-xl border border-[#C9BBA7] bg-white px-3.5 py-2 text-xs font-bold text-[#252525] hover:border-[#A58B68]">
+              <Copy className="h-3.5 w-3.5" /> کپی JSON-LD سوالات متداول
+            </button>
+            <a
+              href="https://search.google.com/test/rich-results?url=https%3A%2F%2Fmahdisjalilian.github.io%2Ffaq.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#252525] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#A58B68]"
+            >
+              <ExternalLink className="h-3.5 w-3.5" /> تست اسکیما در Google Rich Results
+            </a>
+            <a
+              href="https://search.google.com/search-console"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD7CE] bg-white px-3.5 py-2 text-xs font-bold text-[#252525] hover:border-[#A58B68]"
+            >
+              <ExternalLink className="h-3.5 w-3.5" /> ثبت Sitemap در Search Console
+            </a>
+          </div>
+          <p className="text-[11px] text-[#77736D]">
+            تعداد محتوای منتشرشده: <strong>{publishedProjects.length}</strong> پروژه · <strong>{publishedPosts.length}</strong> مقاله · صفحه استاتیک قابل ایندکس: <code dir="ltr">/faq.html</code>
+          </p>
+        </div>
+
         <div className="rounded-2xl border border-[#DDD7CE] bg-white p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">

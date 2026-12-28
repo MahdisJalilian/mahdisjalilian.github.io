@@ -19,6 +19,8 @@ import { useCms } from '../context/CmsContext';
 import { resolveSafeImage } from '../utils/resolveImage';
 import { normalizeDigitsForPhone, sanitizeSafeExternalUrl } from '../utils/security';
 import { usePageSeo } from '../utils/usePageSeo';
+import { FaqProcessSection } from '../components/FaqProcessSection';
+import { DEFAULT_FAQ_ITEMS, buildFaqJsonLd } from '../data/faq';
 
 export const AboutContactPage: React.FC = () => {
   const { settings, getPageBySlug } = useCms();
@@ -30,8 +32,10 @@ export const AboutContactPage: React.FC = () => {
   usePageSeo({
     title: pageData?.seoTitle || `درباره و تماس | ${brand.designerFullName}`,
     description: pageData?.seoDescription,
+    canonical: 'https://mahdisjalilian.github.io/',
     ogImage: pageData?.ogImage,
     noIndex: pageData?.noIndex,
+    jsonLd: buildFaqJsonLd(DEFAULT_FAQ_ITEMS.slice(0, 6)),
   });
 
   const studioImg = resolveSafeImage(heroSec?.image, 'images/project-office-exec.webp');
@@ -364,6 +368,13 @@ export const AboutContactPage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* Transparent Process, Payment Stages & FAQ (answers objections before WhatsApp message) */}
+      <FaqProcessSection
+        designerName={brand.designerFullName}
+        whatsapp={brand.whatsapp}
+        compact
+      />
     </div>
   );
 };

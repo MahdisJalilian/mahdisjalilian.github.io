@@ -37,7 +37,7 @@ import {
 } from '../services/cmsApi';
 import { isAdminSessionExpired, clearAdminLogin } from '../utils/adminSession';
 
-const CACHE_KEY = 'mahdis_jalilian_cms_cache_v3';
+const CACHE_KEY = 'mahdis_jalilian_cms_cache_v4';
 
 interface CachedCmsState {
   settings: CmsSettings;

@@ -34,6 +34,7 @@ const BlogPage = lazy(() => import('./pages/BlogPage').then((m) => ({ default: m
 const BlogPostPage = lazy(() =>
   import('./pages/BlogPostPage').then((m) => ({ default: m.BlogPostPage }))
 );
+const FaqPage = lazy(() => import('./pages/FaqPage').then((m) => ({ default: m.FaqPage })));
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
 
 const RouteContent: React.FC = () => {
@@ -90,6 +91,7 @@ const RouteContent: React.FC = () => {
           <Route path="/software" element={<SoftwarePage />} />
           <Route path="/blog" element={<BlogPage />} />
           <Route path="/blog/:slug" element={<BlogPostPage />} />
+          <Route path="/faq" element={<FaqPage />} />
           <Route path="/about-contact" element={<AboutContactPage />} />
           <Route path="/about" element={<AboutContactPage />} />
           <Route path="/contact" element={<AboutContactPage />} />
