@@ -24,11 +24,41 @@ export const ProjectDetailPage: React.FC = () => {
   const { publishedProjects, settings } = useCms();
   const brand = settings.brand;
   const { slug } = useParams<{ slug: string }>();
-  const currentIdx = Math.max(
-    0,
-    publishedProjects.findIndex((p) => p.slug === slug)
-  );
+  const currentIdx = publishedProjects.length
+    ? Math.max(0, publishedProjects.findIndex((p) => p.slug === slug))
+    : 0;
   const rawProject = publishedProjects[currentIdx] ?? publishedProjects[0];
+  const rawPrev = publishedProjects.length
+    ? publishedProjects[(currentIdx - 1 + publishedProjects.length) % publishedProjects.length]
+    : undefined;
+  const rawNext = publishedProjects.length
+    ? publishedProjects[(currentIdx + 1) % publishedProjects.length]
+    : undefined;
+
+  usePageSeo({
+    title: rawProject
+      ? rawProject.seoTitle || `${rawProject.title} | ${brand.designerFullName}`
+      : `نمونه‌کار | ${brand.designerFullName}`,
+    description: rawProject ? rawProject.seoDescription || rawProject.shortDescription : '',
+    ogImage: rawProject?.coverImage,
+  });
+
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+
+  if (!rawProject || !rawPrev || !rawNext) {
+    return (
+      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-charcoal px-5 text-center text-ivory">
+        <h1 className="text-2xl font-black">پروژه موردنظر یافت نشد</h1>
+        <p className="mt-2 text-sm text-concrete">
+          ممکن است این پروژه هنوز منتشر نشده یا از گالری حذف شده باشد.
+        </p>
+        <Link to="/projects" className="btn-gold mt-6 text-xs">
+          بازگشت به نمونه‌کارها
+        </Link>
+      </div>
+    );
+  }
+
   const project = {
     ...rawProject,
     areaSqm: rawProject.areaText,
@@ -36,19 +66,8 @@ export const ProjectDetailPage: React.FC = () => {
     durationWeeks: rawProject.durationText,
     renderImages: rawProject.gallery,
   };
-  const rawPrev =
-    publishedProjects[(currentIdx - 1 + publishedProjects.length) % publishedProjects.length];
-  const rawNext = publishedProjects[(currentIdx + 1) % publishedProjects.length];
   const prevProject = { ...rawPrev, areaSqm: rawPrev.areaText };
   const nextProject = { ...rawNext, areaSqm: rawNext.areaText };
-
-  usePageSeo({
-    title: rawProject.seoTitle || `${rawProject.title} | ${brand.designerFullName}`,
-    description: rawProject.seoDescription || rawProject.shortDescription,
-    ogImage: rawProject.coverImage,
-  });
-
-  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
   return (
     <div className="min-h-screen bg-charcoal text-ivory">
