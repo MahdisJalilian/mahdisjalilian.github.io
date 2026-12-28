@@ -185,7 +185,10 @@
   animation: starTwinkle 3.2s ease-in-out infinite;
 }
 
-/* Editorial page entrance transition */
+/* Editorial page entrance transition
+   Note: use `backwards` (NOT `both`/`forwards`) and end with `transform: none`
+   so `<main>` never keeps a containing block that traps `position: fixed`
+   modals, lightboxes, or mobile filter drawers on scrolled mobile screens. */
 @keyframes pageReveal {
   from {
     opacity: 0;
@@ -193,11 +196,11 @@
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 .animate-page-reveal {
-  animation: pageReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageReveal 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* Hero slide progress fill */
