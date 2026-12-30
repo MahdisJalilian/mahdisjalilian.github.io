@@ -456,61 +456,145 @@ export async function deleteMediaItemById(item: CmsMediaItem, actor: string) {
   return { ok: true };
 }
 
+function mapCategoryToDb(c: CmsBlogCategory) {
+  return {
+    id: c.id,
+    name: c.name,
+    slug: c.slug,
+    description: c.description,
+    sort_order: c.sortOrder,
+  };
+}
+
+function mapMediaToDb(m: CmsMediaItem, actor: string) {
+  return {
+    id: m.id,
+    filename: m.filename,
+    storage_path: m.storagePath,
+    public_url: m.publicUrl,
+    mime_type: m.mimeType,
+    size_bytes: m.sizeBytes,
+    width: m.width ?? null,
+    height: m.height ?? null,
+    alt_text: m.altText,
+    caption: m.caption,
+    folder: m.folder,
+    uploaded_by: actor,
+  };
+}
+
+export type CmsCollectionKind = 'pages' | 'projects' | 'categories' | 'posts' | 'media';
+
+/**
+ * Non-destructive backfill: inserts missing sibling records with ON CONFLICT (id) DO NOTHING
+ * so saving a single item when a cloud table is empty never leaves a 1-row partial table
+ * that hides the remaining pages/projects/posts/media.
+ */
+export async function backfillCmsCollection(
+  kind: CmsCollectionKind,
+  items: CmsPage[] | CmsProject[] | CmsBlogCategory[] | CmsBlogPost[] | CmsMediaItem[],
+  actor: string
+): Promise<{ ok: boolean; error?: string }> {
+  if (!supabase || items.length === 0) return { ok: true };
+  let error: { message: string } | null = null;
+
+  if (kind === 'pages') {
+    const res = await supabase
+      .from('cms_pages')
+      .upsert((items as CmsPage[]).map((p) => mapPageToDb(p, actor)), {
+        onConflict: 'id',
+        ignoreDuplicates: true,
+      });
+    error = res.error;
+  } else if (kind === 'projects') {
+    const res = await supabase
+      .from('cms_projects')
+      .upsert((items as CmsProject[]).map((p) => mapProjectToDb(p, actor)), {
+        onConflict: 'id',
+        ignoreDuplicates: true,
+      });
+    error = res.error;
+  } else if (kind === 'categories') {
+    const res = await supabase
+      .from('cms_blog_categories')
+      .upsert((items as CmsBlogCategory[]).map(mapCategoryToDb), {
+        onConflict: 'id',
+        ignoreDuplicates: true,
+      });
+    error = res.error;
+  } else if (kind === 'posts') {
+    const res = await supabase
+      .from('cms_blog_posts')
+      .upsert((items as CmsBlogPost[]).map((p) => mapPostToDb(p, actor)), {
+        onConflict: 'id',
+        ignoreDuplicates: true,
+      });
+    error = res.error;
+  } else if (kind === 'media') {
+    const res = await supabase
+      .from('cms_media')
+      .upsert((items as CmsMediaItem[]).map((m) => mapMediaToDb(m, actor)), {
+        onConflict: 'id',
+        ignoreDuplicates: true,
+      });
+    error = res.error;
+  }
+
+  if (error) return { ok: false, error: `${kind}: ${error.message}` };
+  return { ok: true };
+}
+
 export async function seedCmsDefaultsToSupabase(actor: string) {
   if (!supabase) return { ok: false, error: 'Supabase متصل نیست.' };
   const errors: string[] = [];
 
-  const sRes = await supabase.from('cms_settings').upsert({
-    id: 'global',
-    brand: DEFAULT_CMS_SETTINGS.brand,
-    header_nav: DEFAULT_CMS_SETTINGS.headerNav,
-    footer_nav: DEFAULT_CMS_SETTINGS.footerNav,
-    theme: DEFAULT_CMS_SETTINGS.theme,
-    seo_defaults: DEFAULT_CMS_SETTINGS.seoDefaults,
-    robots_txt: DEFAULT_CMS_SETTINGS.robotsTxt,
-    updated_by: actor,
-  });
+  const sRes = await supabase.from('cms_settings').upsert(
+    {
+      id: 'global',
+      brand: DEFAULT_CMS_SETTINGS.brand,
+      header_nav: DEFAULT_CMS_SETTINGS.headerNav,
+      footer_nav: DEFAULT_CMS_SETTINGS.footerNav,
+      theme: DEFAULT_CMS_SETTINGS.theme,
+      seo_defaults: DEFAULT_CMS_SETTINGS.seoDefaults,
+      analytics_config: DEFAULT_CMS_SETTINGS.analyticsConfig ?? {},
+      robots_txt: DEFAULT_CMS_SETTINGS.robotsTxt,
+      updated_by: actor,
+    },
+    { onConflict: 'id', ignoreDuplicates: true }
+  );
   if (sRes.error) errors.push(`settings: ${sRes.error.message}`);
 
-  const pRes = await supabase.from('cms_pages').upsert(DEFAULT_CMS_PAGES.map((p) => mapPageToDb(p, actor)));
+  const pRes = await supabase.from('cms_pages').upsert(
+    DEFAULT_CMS_PAGES.map((p) => mapPageToDb(p, actor)),
+    { onConflict: 'id', ignoreDuplicates: true }
+  );
   if (pRes.error) errors.push(`pages: ${pRes.error.message}`);
 
-  const prRes = await supabase.from('cms_projects').upsert(DEFAULT_CMS_PROJECTS.map((p) => mapProjectToDb(p, actor)));
+  const prRes = await supabase.from('cms_projects').upsert(
+    DEFAULT_CMS_PROJECTS.map((p) => mapProjectToDb(p, actor)),
+    { onConflict: 'id', ignoreDuplicates: true }
+  );
   if (prRes.error) errors.push(`projects: ${prRes.error.message}`);
 
   const cRes = await supabase.from('cms_blog_categories').upsert(
-    DEFAULT_BLOG_CATEGORIES.map((c) => ({
-      id: c.id,
-      name: c.name,
-      slug: c.slug,
-      description: c.description,
-      sort_order: c.sortOrder,
-    }))
+    DEFAULT_BLOG_CATEGORIES.map(mapCategoryToDb),
+    { onConflict: 'id', ignoreDuplicates: true }
   );
   if (cRes.error) errors.push(`categories: ${cRes.error.message}`);
 
-  const bpRes = await supabase.from('cms_blog_posts').upsert(DEFAULT_BLOG_POSTS.map((p) => mapPostToDb(p, actor)));
+  const bpRes = await supabase.from('cms_blog_posts').upsert(
+    DEFAULT_BLOG_POSTS.map((p) => mapPostToDb(p, actor)),
+    { onConflict: 'id', ignoreDuplicates: true }
+  );
   if (bpRes.error) errors.push(`posts: ${bpRes.error.message}`);
 
   const mRes = await supabase.from('cms_media').upsert(
-    DEFAULT_MEDIA_LIBRARY.map((m) => ({
-      id: m.id,
-      filename: m.filename,
-      storage_path: m.storagePath,
-      public_url: m.publicUrl,
-      mime_type: m.mimeType,
-      size_bytes: m.sizeBytes,
-      width: m.width ?? null,
-      height: m.height ?? null,
-      alt_text: m.altText,
-      caption: m.caption,
-      folder: m.folder,
-      uploaded_by: actor,
-    }))
+    DEFAULT_MEDIA_LIBRARY.map((m) => mapMediaToDb(m, actor)),
+    { onConflict: 'id', ignoreDuplicates: true }
   );
   if (mRes.error) errors.push(`media: ${mRes.error.message}`);
 
   if (errors.length > 0) return { ok: false, error: errors.join(' | ') };
-  await logCmsActivity('راه‌اندازی اولیه داده‌های CMS', 'system', 'seed', 'همگام‌سازی کامل سایت با دیتابیس', actor);
+  await logCmsActivity('تکمیل همگام‌سازی داده‌های CMS (بدون بازنویسی)', 'system', 'seed', 'افزودن رکوردهای مفقود بدون تغییر ویرایش‌های قبلی', actor);
   return { ok: true };
 }

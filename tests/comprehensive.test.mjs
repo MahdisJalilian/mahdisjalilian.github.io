@@ -227,3 +227,40 @@ test('7.2 — Supabase SQL schemas keep RLS enabled and avoid SECURITY DEFINER i
     assert.doesNotMatch(sql, /security\s+definer/i, `${f} must not use SECURITY DEFINER`);
   }
 });
+
+/* =====================================================================
+   8. CMS PARTIAL-TABLE & NON-DESTRUCTIVE SEED REGRESSION GUARDS
+   ===================================================================== */
+test('8.1 — CMS seed and backfill use ignoreDuplicates: true and never overwrite existing edits', () => {
+  const api = read('src/services/cmsApi.ts');
+  const seedStart = api.indexOf('export async function seedCmsDefaultsToSupabase');
+  assert.ok(seedStart > 0, 'seedCmsDefaultsToSupabase missing');
+  const seedBody = api.slice(seedStart);
+  const upsertMatches = seedBody.match(/\.upsert\(/g) || [];
+  const ignoreDupMatches = seedBody.match(/ignoreDuplicates:\s*true/g) || [];
+  assert.ok(upsertMatches.length >= 6, `Expected >= 6 upserts in seedCmsDefaultsToSupabase, got ${upsertMatches.length}`);
+  assert.equal(ignoreDupMatches.length, upsertMatches.length, 'Every seed upsert must pass ignoreDuplicates: true');
+
+  const backfillStart = api.indexOf('export async function backfillCmsCollection');
+  assert.ok(backfillStart > 0, 'backfillCmsCollection helper missing');
+  const backfillBody = api.slice(backfillStart, seedStart);
+  const bfUpserts = backfillBody.match(/\.upsert\(/g) || [];
+  const bfIgnore = backfillBody.match(/ignoreDuplicates:\s*true/g) || [];
+  assert.ok(bfUpserts.length >= 5, `Expected >= 5 upserts in backfillCmsCollection, got ${bfUpserts.length}`);
+  assert.equal(bfIgnore.length, bfUpserts.length, 'Every backfill upsert must pass ignoreDuplicates: true');
+});
+
+test('8.2 — CmsContext checks all core collections for isCloudSeeded, backfills empty tables, and uses cache v5', () => {
+  const cms = read('src/context/CmsContext.tsx');
+  assert.match(cms, /CACHE_KEY\s*=\s*'mahdis_jalilian_cms_cache_v5'/);
+  assert.match(
+    cms,
+    /const allSeeded\s*=\s*Boolean\(res\.settings\)\s*&&\s*res\.pages\.length\s*>\s*0\s*&&\s*res\.projects\.length\s*>\s*0\s*&&\s*res\.categories\.length\s*>\s*0\s*&&\s*res\.posts\.length\s*>\s*0\s*&&\s*res\.media\.length\s*>\s*0/
+  );
+  for (const kind of ['pages', 'projects', 'categories', 'posts', 'media']) {
+    assert.ok(
+      cms.includes(`backfillCmsCollection('${kind}', siblings, actor)`),
+      `CmsContext missing non-destructive sibling backfill for ${kind}`
+    );
+  }
+});

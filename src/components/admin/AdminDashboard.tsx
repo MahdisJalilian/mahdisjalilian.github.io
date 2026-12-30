@@ -63,9 +63,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onNavigate, onSe
               <Database className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-[#252525]">پایگاه‌داده CMS آماده همگام‌سازی اولیه است</h2>
+              <h2 className="text-sm font-bold text-[#252525]">تکمیل همگام‌سازی بدون بازنویسی تغییرات شما</h2>
               <p className="mt-1 text-xs leading-6 text-[#77736D]">
-                برای ثبت تمام صفحات، ۸ پروژه، مقالات وبلاگ، تنظیمات و رسانه در جداول واقعی Supabase، روی دکمه زیر کلیک کنید.
+                بعضی جداول Supabase هنوز کامل نیستند. با کلیک روی دکمه زیر، فقط رکوردهای مفقود (صفحات، {projects.length} پروژه، مقالات و رسانه) اضافه می‌شوند و هیچ ویرایش قبلی شما بازنویسی نخواهد شد.
               </p>
             </div>
           </div>

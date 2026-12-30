@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import type {
   CmsRole,
@@ -33,11 +33,12 @@ import {
   deleteBlogPostById,
   upsertMediaItem,
   deleteMediaItemById,
+  backfillCmsCollection,
   seedCmsDefaultsToSupabase,
 } from '../services/cmsApi';
 import { isAdminSessionExpired, clearAdminLogin } from '../utils/adminSession';
 
-const CACHE_KEY = 'mahdis_jalilian_cms_cache_v4';
+const CACHE_KEY = 'mahdis_jalilian_cms_cache_v5';
 
 interface CachedCmsState {
   settings: CmsSettings;
@@ -150,6 +151,25 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isLoading, setIsLoading] = useState(false);
   const [isCloudSeeded, setIsCloudSeeded] = useState(false);
 
+  const cloudCountsRef = useRef({
+    pages: 0,
+    projects: 0,
+    categories: 0,
+    posts: 0,
+    media: 0,
+  });
+  const pagesRef = useRef<CmsPage[]>(initial.pages);
+  const projectsRef = useRef<CmsProject[]>(initial.projects);
+  const categoriesRef = useRef<CmsBlogCategory[]>(initial.categories);
+  const postsRef = useRef<CmsBlogPost[]>(initial.posts);
+  const mediaRef = useRef<CmsMediaItem[]>(initial.media);
+
+  pagesRef.current = pages;
+  projectsRef.current = projects;
+  categoriesRef.current = categories;
+  postsRef.current = posts;
+  mediaRef.current = media;
+
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [userRole, setUserRole] = useState<CmsRole>('public');
@@ -250,12 +270,21 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try {
       const res = await fetchAllCmsData();
       if (!res) return;
-      const hasAny =
-        Boolean(res.settings) ||
-        res.pages.length > 0 ||
-        res.projects.length > 0 ||
-        res.posts.length > 0;
-      setIsCloudSeeded(hasAny);
+      cloudCountsRef.current = {
+        pages: res.pages.length,
+        projects: res.projects.length,
+        categories: res.categories.length,
+        posts: res.posts.length,
+        media: res.media.length,
+      };
+      const allSeeded =
+        Boolean(res.settings) &&
+        res.pages.length > 0 &&
+        res.projects.length > 0 &&
+        res.categories.length > 0 &&
+        res.posts.length > 0 &&
+        res.media.length > 0;
+      setIsCloudSeeded(allSeeded);
       if (res.settings) setSettings(res.settings);
       if (res.pages.length > 0) setPages(res.pages);
       if (res.projects.length > 0) setProjects(res.projects);
@@ -312,6 +341,7 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const savePage = async (page: CmsPage) => {
     const nextPage = { ...page, updatedAt: new Date().toISOString(), updatedBy: actor };
+    const siblings = pagesRef.current.filter((p) => p.id !== page.id);
     setPages((prev) => {
       const idx = prev.findIndex((p) => p.id === page.id);
       if (idx >= 0) {
@@ -322,13 +352,22 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return [...prev, nextPage];
     });
     if (!supabase || !userEmail) return { ok: true };
+    if (cloudCountsRef.current.pages === 0 && siblings.length > 0) {
+      const bf = await backfillCmsCollection('pages', siblings, actor);
+      if (!bf.ok) return bf;
+      cloudCountsRef.current.pages = siblings.length;
+    }
     const res = await upsertCmsPage(nextPage, actor);
-    if (res.ok) await refreshAdminExtras();
+    if (res.ok) {
+      cloudCountsRef.current.pages = Math.max(cloudCountsRef.current.pages, siblings.length + 1);
+      await refreshAdminExtras();
+    }
     return res;
   };
 
   const saveProject = async (project: CmsProject) => {
     const nextProj = { ...project, updatedAt: new Date().toISOString(), updatedBy: actor };
+    const siblings = projectsRef.current.filter((p) => p.id !== project.id);
     setProjects((prev) => {
       const idx = prev.findIndex((p) => p.id === project.id);
       if (idx >= 0) {
@@ -339,8 +378,16 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return [nextProj, ...prev];
     });
     if (!supabase || !userEmail) return { ok: true };
+    if (cloudCountsRef.current.projects === 0 && siblings.length > 0) {
+      const bf = await backfillCmsCollection('projects', siblings, actor);
+      if (!bf.ok) return bf;
+      cloudCountsRef.current.projects = siblings.length;
+    }
     const res = await upsertCmsProject(nextProj, actor);
-    if (res.ok) await refreshAdminExtras();
+    if (res.ok) {
+      cloudCountsRef.current.projects = Math.max(cloudCountsRef.current.projects, siblings.length + 1);
+      await refreshAdminExtras();
+    }
     return res;
   };
 
@@ -348,11 +395,15 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setProjects((prev) => prev.filter((p) => p.id !== id));
     if (!supabase || !userEmail) return { ok: true };
     const res = await deleteCmsProjectById(id, title, actor);
-    if (res.ok) await refreshAdminExtras();
+    if (res.ok) {
+      cloudCountsRef.current.projects = Math.max(0, cloudCountsRef.current.projects - 1);
+      await refreshAdminExtras();
+    }
     return res;
   };
 
   const saveCategory = async (cat: CmsBlogCategory) => {
+    const siblings = categoriesRef.current.filter((c) => c.id !== cat.id);
     setCategories((prev) => {
       const idx = prev.findIndex((c) => c.id === cat.id);
       if (idx >= 0) {
@@ -363,8 +414,16 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return [...prev, cat];
     });
     if (!supabase || !userEmail) return { ok: true };
+    if (cloudCountsRef.current.categories === 0 && siblings.length > 0) {
+      const bf = await backfillCmsCollection('categories', siblings, actor);
+      if (!bf.ok) return bf;
+      cloudCountsRef.current.categories = siblings.length;
+    }
     const res = await upsertBlogCategory(cat, actor);
-    if (res.ok) await refreshAdminExtras();
+    if (res.ok) {
+      cloudCountsRef.current.categories = Math.max(cloudCountsRef.current.categories, siblings.length + 1);
+      await refreshAdminExtras();
+    }
     return res;
   };
 
@@ -373,12 +432,16 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setPosts((prev) => prev.map((p) => (p.categoryId === id ? { ...p, categoryId: null } : p)));
     if (!supabase || !userEmail) return { ok: true };
     const res = await deleteBlogCategoryById(id, name, actor);
-    if (res.ok) await refreshAdminExtras();
+    if (res.ok) {
+      cloudCountsRef.current.categories = Math.max(0, cloudCountsRef.current.categories - 1);
+      await refreshAdminExtras();
+    }
     return res;
   };
 
   const savePost = async (post: CmsBlogPost) => {
     const nextPost = { ...post, updatedAt: new Date().toISOString(), updatedBy: actor };
+    const siblings = postsRef.current.filter((p) => p.id !== post.id);
     setPosts((prev) => {
       const idx = prev.findIndex((p) => p.id === post.id);
       if (idx >= 0) {
@@ -389,8 +452,16 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return [nextPost, ...prev];
     });
     if (!supabase || !userEmail) return { ok: true };
+    if (cloudCountsRef.current.posts === 0 && siblings.length > 0) {
+      const bf = await backfillCmsCollection('posts', siblings, actor);
+      if (!bf.ok) return bf;
+      cloudCountsRef.current.posts = siblings.length;
+    }
     const res = await upsertBlogPost(nextPost, actor, userId);
-    if (res.ok) await refreshAdminExtras();
+    if (res.ok) {
+      cloudCountsRef.current.posts = Math.max(cloudCountsRef.current.posts, siblings.length + 1);
+      await refreshAdminExtras();
+    }
     return res;
   };
 
@@ -398,11 +469,15 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setPosts((prev) => prev.filter((p) => p.id !== id));
     if (!supabase || !userEmail) return { ok: true };
     const res = await deleteBlogPostById(id, title, actor);
-    if (res.ok) await refreshAdminExtras();
+    if (res.ok) {
+      cloudCountsRef.current.posts = Math.max(0, cloudCountsRef.current.posts - 1);
+      await refreshAdminExtras();
+    }
     return res;
   };
 
   const saveMedia = async (item: CmsMediaItem) => {
+    const siblings = mediaRef.current.filter((m) => m.id !== item.id);
     setMedia((prev) => {
       const idx = prev.findIndex((m) => m.id === item.id);
       if (idx >= 0) {
@@ -413,8 +488,16 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return [item, ...prev];
     });
     if (!supabase || !userEmail) return { ok: true };
+    if (cloudCountsRef.current.media === 0 && siblings.length > 0) {
+      const bf = await backfillCmsCollection('media', siblings, actor);
+      if (!bf.ok) return bf;
+      cloudCountsRef.current.media = siblings.length;
+    }
     const res = await upsertMediaItem(item, actor);
-    if (res.ok) await refreshAdminExtras();
+    if (res.ok) {
+      cloudCountsRef.current.media = Math.max(cloudCountsRef.current.media, siblings.length + 1);
+      await refreshAdminExtras();
+    }
     return res;
   };
 
@@ -422,7 +505,10 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setMedia((prev) => prev.filter((m) => m.id !== item.id));
     if (!supabase || !userEmail) return { ok: true };
     const res = await deleteMediaItemById(item, actor);
-    if (res.ok) await refreshAdminExtras();
+    if (res.ok) {
+      cloudCountsRef.current.media = Math.max(0, cloudCountsRef.current.media - 1);
+      await refreshAdminExtras();
+    }
     return res;
   };
 
