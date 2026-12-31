@@ -211,9 +211,6 @@ export const ProjectDetailPage: React.FC = () => {
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                     style={{ filter: img.filterCss }}
                   />
-                  <span className="absolute top-3 right-3 rounded-full bg-charcoal/85 px-3 py-1 text-[10px] font-semibold text-gold backdrop-blur-sm">
-                    {img.kind}
-                  </span>
                 </div>
                 <div className="flex items-center justify-between gap-3 p-4">
                   <div className="min-w-0">
@@ -307,8 +304,6 @@ export const ProjectDetailPage: React.FC = () => {
                   const matImgIdx = m.image
                     ? materialLightboxItems.findIndex((item) => item.image === m.image && item.name === m.name)
                     : -1;
-                  const metaLabel = (m.materialType || '').trim() || (m.hex || '').trim();
-                  const showAsText = Boolean((m.materialType || '').trim());
 
                   return (
                     <div
@@ -339,19 +334,7 @@ export const ProjectDetailPage: React.FC = () => {
                         />
                       )}
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <span className="truncate text-xs font-bold text-charcoal">{m.name}</span>
-                          {metaLabel &&
-                            (showAsText ? (
-                              <span className="rounded-full border border-gold/30 bg-ivory px-2 py-0.5 text-[10px] font-semibold text-gold-dark">
-                                {metaLabel}
-                              </span>
-                            ) : (
-                              <span dir="ltr" className="font-mono text-[10px] text-taupe">
-                                {metaLabel}
-                              </span>
-                            ))}
-                        </div>
+                        <div className="truncate text-xs font-bold text-charcoal">{m.name}</div>
                         <div className="mt-0.5 text-[11px] font-medium text-gold-dark">
                           {m.category}
                           {m.finish ? ` · ${m.finish}` : ''}

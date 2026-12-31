@@ -276,9 +276,10 @@ test('8.3 — Material textures editor supports image + materialType text in bot
   assert.match(editor, /convertFileToWebp/);
   assert.match(projAdmin, /ProjectPaletteMaterialEditor/);
   assert.match(palAdmin, /ProjectPaletteMaterialEditor/);
-  assert.match(detail, /m\.materialType/);
   assert.match(detail, /m\.image/);
   assert.match(detail, /materialLightboxItems/);
+  assert.doesNotMatch(detail, /border-gold\/30 bg-ivory/);
+  assert.doesNotMatch(detail, /\{img\.kind\}/);
 
   for (const file of [
     'mdf-pakchoob-9956.webp',
