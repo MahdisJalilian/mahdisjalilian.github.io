@@ -1,18 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Palette,
-  Plus,
-  Trash2,
-  ArrowUp,
-  ArrowDown,
-  Save,
-  Copy,
-  Check,
-  Sparkles,
-  Layers,
-} from 'lucide-react';
+import { Palette, Save, Layers } from 'lucide-react';
 import { useCms } from '../../context/CmsContext';
 import { resolveSafeImage } from '../../utils/resolveImage';
+import { ProjectPaletteMaterialEditor } from './ProjectPaletteMaterialEditor';
 import type { ColorSwatch, MaterialItem } from '../../types/studio';
 import type { CmsThemeSettings } from '../../types/cms';
 
@@ -43,36 +33,6 @@ const THEME_PRESETS: { name: string; desc: string; theme: Pick<CmsThemeSettings,
   },
 ];
 
-const PROJECT_PALETTE_PRESETS: { name: string; swatches: ColorSwatch[] }[] = [
-  {
-    name: 'مینیمال گرم / جپندی',
-    swatches: [
-      { name: 'کرم عاجی مات', role: 'کابینت و دیوار اصلی', hex: '#EBE6DE' },
-      { name: 'سنگ تراورتن گرم', role: 'صفحه و کف', hex: '#D4C9BC' },
-      { name: 'بلوط عسلی', role: 'چوب و قفسه‌ها', hex: '#99856E' },
-      { name: 'برنز گرم', role: 'جزئیات فلزی', hex: '#715338' },
-    ],
-  },
-  {
-    name: 'صنعتی دودی و چوب',
-    swatches: [
-      { name: 'ذغالی مات', role: 'سقف و سازه', hex: '#1E1D1C' },
-      { name: 'میکروسمنت طوسی', role: 'دیوار و کف', hex: '#A6A29B' },
-      { name: 'خاکستری دودی', role: 'کابینت‌ها', hex: '#59534E' },
-      { name: 'چوب ترمو طبیعی', role: 'کانتر و نما', hex: '#8D7D6C' },
-    ],
-  },
-  {
-    name: 'نئوکلاسیک عاجی و گردویی',
-    swatches: [
-      { name: 'سفید عاجی پتینه', role: 'کابینت‌های شیکر', hex: '#E7E3DB' },
-      { name: 'کلکته طلایی', role: 'بین‌کابینتی', hex: '#CFC6BA' },
-      { name: 'گردوی تیره', role: 'قاب و کافی‌بار', hex: '#6C4E3B' },
-      { name: 'برنز آنتیک', role: 'دستگیره و یراق', hex: '#765A42' },
-    ],
-  },
-];
-
 function isValidHex(val: string): boolean {
   return /^#[0-9A-Fa-f]{6}$/.test(val.trim());
 }
@@ -85,7 +45,6 @@ export const AdminPalettesManager: React.FC<AdminPalettesManagerProps> = ({ onTo
   const [materialDraft, setMaterialDraft] = useState<MaterialItem[]>([]);
   const [themeDraft, setThemeDraft] = useState<CmsThemeSettings>(settings.theme);
   const [saving, setSaving] = useState(false);
-  const [copiedHex, setCopiedHex] = useState<string | null>(null);
 
   const selectedProject = projects.find((p) => p.id === selectedProjId) || projects[0];
 
@@ -98,17 +57,6 @@ export const AdminPalettesManager: React.FC<AdminPalettesManagerProps> = ({ onTo
   useEffect(() => {
     setThemeDraft(settings.theme);
   }, [settings.theme]);
-
-  const copyHex = async (hex: string) => {
-    try {
-      await navigator.clipboard.writeText(hex);
-      setCopiedHex(hex);
-      setTimeout(() => setCopiedHex(null), 1500);
-      onToast(`کد رنگ ${hex} کپی شد.`);
-    } catch {
-      onToast('امکان کپی خودکار وجود نداشت.', 'err');
-    }
-  };
 
   const handleSaveProjectPalette = async () => {
     if (!selectedProject) return;
@@ -129,15 +77,6 @@ export const AdminPalettesManager: React.FC<AdminPalettesManagerProps> = ({ onTo
     setSaving(false);
     if (res.ok) onToast('پالت اصلی سایت ذخیره و روی کل صفحات اعمال شد.');
     else onToast(res.error || 'خطا در ذخیره تم سایت.', 'err');
-  };
-
-  const moveSwatch = (idx: number, dir: -1 | 1) => {
-    const target = idx + dir;
-    if (target < 0 || target >= paletteDraft.length) return;
-    const next = [...paletteDraft];
-    const [item] = next.splice(idx, 1);
-    next.splice(target, 0, item);
-    setPaletteDraft(next);
   };
 
   return (
@@ -238,273 +177,27 @@ export const AdminPalettesManager: React.FC<AdminPalettesManagerProps> = ({ onTo
                       className="h-full w-full object-cover"
                     />
                   </div>
-                  <div className="flex flex-col justify-between p-5 sm:col-span-7">
-                    <div>
-                      <span className="text-[11px] font-semibold text-[#A58B68]">
-                        {selectedProject.category} · {selectedProject.style}
-                      </span>
-                      <h3 className="mt-1 text-base font-black text-[#252525]">
-                        {selectedProject.title}
-                      </h3>
-                    </div>
-                    <div className="mt-4">
-                      <div className="mb-1.5 text-[10px] font-semibold text-[#77736D]">
-                        نوار پیش‌نمایش هارمونی رنگ:
-                      </div>
-                      <div className="flex h-11 w-full overflow-hidden rounded-xl border border-[#DDD7CE]">
-                        {paletteDraft.length === 0 ? (
-                          <div className="flex w-full items-center justify-center bg-[#F7F6F2] text-xs text-[#77736D]">
-                            رنگی تعریف نشده
-                          </div>
-                        ) : (
-                          paletteDraft.map((sw, idx) => (
-                            <button
-                              key={`${sw.hex}-${idx}`}
-                              type="button"
-                              onClick={() => copyHex(sw.hex)}
-                              title={`کپی ${sw.hex} — ${sw.name}`}
-                              className="flex-1 transition-all hover:flex-[1.5]"
-                              style={{ backgroundColor: isValidHex(sw.hex) ? sw.hex : '#CCCCCC' }}
-                            />
-                          ))
-                        )}
-                      </div>
-                    </div>
+                  <div className="flex flex-col justify-center p-5 sm:col-span-7">
+                    <span className="text-[11px] font-semibold text-[#A58B68]">
+                      {selectedProject.category} · {selectedProject.style}
+                    </span>
+                    <h3 className="mt-1 text-base font-black text-[#252525]">
+                      {selectedProject.title}
+                    </h3>
+                    <p className="mt-2 text-xs text-[#77736D]">
+                      پس از افزودن یا ویرایش رنگ‌ها و تکسچرهای متریال، دکمه «ذخیره پالت پروژه» در بالای صفحه را بزنید.
+                    </p>
                   </div>
                 </div>
               </div>
 
-              {/* Quick Presets */}
-              <div className="rounded-2xl border border-[#DDD7CE] bg-white p-4">
-                <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-[#252525]">
-                  <Sparkles className="h-3.5 w-3.5 text-[#A58B68]" /> پالت‌های آماده پیشنهادی (جایگزین سریع):
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {PROJECT_PALETTE_PRESETS.map((preset) => (
-                    <button
-                      key={preset.name}
-                      type="button"
-                      onClick={() => {
-                        setPaletteDraft(JSON.parse(JSON.stringify(preset.swatches)));
-                        onToast(`پالت «${preset.name}» بارگذاری شد؛ برای ثبت نهایی ذخیره کنید.`);
-                      }}
-                      className="inline-flex items-center gap-2 rounded-xl border border-[#DDD7CE] bg-[#F7F6F2] px-3 py-2 text-xs font-semibold text-[#252525] transition hover:border-[#A58B68]"
-                    >
-                      <span className="flex -space-x-1 space-x-reverse">
-                        {preset.swatches.map((s) => (
-                          <span
-                            key={s.hex}
-                            className="h-3.5 w-3.5 rounded-full border border-white"
-                            style={{ backgroundColor: s.hex }}
-                          />
-                        ))}
-                      </span>
-                      <span>{preset.name}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Editable Swatches List */}
-              <div className="rounded-2xl border border-[#DDD7CE] bg-white p-5 space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-extrabold text-[#252525]">
-                    رنگ‌های پالت پروژه ({paletteDraft.length})
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setPaletteDraft([
-                        ...paletteDraft,
-                        { name: 'رنگ جدید', role: 'کاربرد رنگ', hex: '#C5A16B' },
-                      ])
-                    }
-                    className="inline-flex items-center gap-1 rounded-xl bg-[#252525] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#A58B68]"
-                  >
-                    <Plus className="h-3.5 w-3.5" /> افزودن رنگ
-                  </button>
-                </div>
-
-                {paletteDraft.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[#DDD7CE] bg-[#F7F6F2] p-6 text-center text-xs text-[#77736D]">
-                    هنوز رنگی اضافه نشده است. روی «افزودن رنگ» یا یکی از پالت‌های آماده کلیک کنید.
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    {paletteDraft.map((sw, idx) => (
-                      <div
-                        key={idx}
-                        className="grid items-center gap-2.5 rounded-xl border border-[#EEECE6] bg-[#F7F6F2] p-3 sm:grid-cols-12"
-                      >
-                        <div className="flex items-center gap-2 sm:col-span-3">
-                          <input
-                            type="color"
-                            value={isValidHex(sw.hex) ? sw.hex : '#C5A16B'}
-                            onChange={(e) => {
-                              const next = [...paletteDraft];
-                              next[idx] = { ...next[idx], hex: e.target.value.toUpperCase() };
-                              setPaletteDraft(next);
-                            }}
-                            className="h-9 w-10 shrink-0 cursor-pointer rounded-lg border border-[#DDD7CE] bg-transparent"
-                            aria-label={`انتخاب رنگ ${sw.name}`}
-                          />
-                          <input
-                            type="text"
-                            dir="ltr"
-                            value={sw.hex}
-                            onChange={(e) => {
-                              const next = [...paletteDraft];
-                              next[idx] = { ...next[idx], hex: e.target.value };
-                              setPaletteDraft(next);
-                            }}
-                            className="min-w-0 flex-1 rounded-lg border border-[#DDD7CE] bg-white px-2 py-1.5 text-left font-mono text-[11px] font-semibold text-[#252525]"
-                          />
-                        </div>
-                        <input
-                          type="text"
-                          value={sw.name}
-                          onChange={(e) => {
-                            const next = [...paletteDraft];
-                            next[idx] = { ...next[idx], name: e.target.value };
-                            setPaletteDraft(next);
-                          }}
-                          placeholder="نام رنگ"
-                          className="sm:col-span-4 rounded-lg border border-[#DDD7CE] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#252525]"
-                        />
-                        <input
-                          type="text"
-                          value={sw.role}
-                          onChange={(e) => {
-                            const next = [...paletteDraft];
-                            next[idx] = { ...next[idx], role: e.target.value };
-                            setPaletteDraft(next);
-                          }}
-                          placeholder="کاربرد (مثلاً کابینت)"
-                          className="sm:col-span-3 rounded-lg border border-[#DDD7CE] bg-white px-2.5 py-1.5 text-xs text-[#252525]"
-                        />
-                        <div className="flex items-center justify-end gap-0.5 sm:col-span-2">
-                          <button
-                            type="button"
-                            onClick={() => copyHex(sw.hex)}
-                            className="rounded p-1 text-[#77736D] hover:text-[#252525]"
-                            title="کپی کد HEX"
-                          >
-                            {copiedHex === sw.hex ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={idx === 0}
-                            onClick={() => moveSwatch(idx, -1)}
-                            className="rounded p-1 text-[#77736D] hover:text-[#252525] disabled:opacity-25"
-                            title="بالا"
-                          >
-                            <ArrowUp className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={idx === paletteDraft.length - 1}
-                            onClick={() => moveSwatch(idx, 1)}
-                            className="rounded p-1 text-[#77736D] hover:text-[#252525] disabled:opacity-25"
-                            title="پایین"
-                          >
-                            <ArrowDown className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setPaletteDraft(paletteDraft.filter((_, i) => i !== idx))}
-                            className="rounded p-1 text-red-500 hover:bg-red-50"
-                            title="حذف رنگ"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Material Board Color Editor */}
-              <div className="rounded-2xl border border-[#DDD7CE] bg-white p-5 space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-extrabold text-[#252525]">
-                    رنگ‌های متریال‌بورد ({materialDraft.length})
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setMaterialDraft([
-                        ...materialDraft,
-                        { name: 'متریال جدید', category: 'کابینت و چوب', finish: 'مات', hex: '#D4C9BC', note: '' },
-                      ])
-                    }
-                    className="text-xs font-bold text-[#A58B68] hover:underline"
-                  >
-                    + افزودن متریال
-                  </button>
-                </div>
-                <div className="space-y-2">
-                  {materialDraft.map((m, idx) => (
-                    <div
-                      key={idx}
-                      className="grid items-center gap-2 rounded-xl border border-[#EEECE6] bg-[#F7F6F2] p-2.5 sm:grid-cols-12"
-                    >
-                      <div className="flex items-center gap-2 sm:col-span-3">
-                        <input
-                          type="color"
-                          value={isValidHex(m.hex) ? m.hex : '#D4C9BC'}
-                          onChange={(e) => {
-                            const next = [...materialDraft];
-                            next[idx] = { ...next[idx], hex: e.target.value.toUpperCase() };
-                            setMaterialDraft(next);
-                          }}
-                          className="h-8 w-9 shrink-0 cursor-pointer rounded border border-[#DDD7CE] bg-transparent"
-                        />
-                        <input
-                          type="text"
-                          dir="ltr"
-                          value={m.hex}
-                          onChange={(e) => {
-                            const next = [...materialDraft];
-                            next[idx] = { ...next[idx], hex: e.target.value };
-                            setMaterialDraft(next);
-                          }}
-                          className="min-w-0 flex-1 rounded border border-[#DDD7CE] bg-white px-2 py-1 text-left font-mono text-[10px]"
-                        />
-                      </div>
-                      <input
-                        type="text"
-                        value={m.name}
-                        onChange={(e) => {
-                          const next = [...materialDraft];
-                          next[idx] = { ...next[idx], name: e.target.value };
-                          setMaterialDraft(next);
-                        }}
-                        className="sm:col-span-4 rounded border border-[#DDD7CE] bg-white px-2.5 py-1 text-xs"
-                      />
-                      <input
-                        type="text"
-                        value={m.finish}
-                        onChange={(e) => {
-                          const next = [...materialDraft];
-                          next[idx] = { ...next[idx], finish: e.target.value };
-                          setMaterialDraft(next);
-                        }}
-                        placeholder="پرداخت (مات / براق)"
-                        className="sm:col-span-4 rounded border border-[#DDD7CE] bg-white px-2.5 py-1 text-xs"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setMaterialDraft(materialDraft.filter((_, i) => i !== idx))}
-                        className="sm:col-span-1 flex justify-center p-1 text-red-500"
-                        title="حذف"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <ProjectPaletteMaterialEditor
+                palette={paletteDraft}
+                materialBoard={materialDraft}
+                onChangePalette={setPaletteDraft}
+                onChangeMaterials={setMaterialDraft}
+                onToast={onToast}
+              />
             </section>
           )}
         </div>

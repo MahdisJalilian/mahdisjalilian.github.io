@@ -28,7 +28,7 @@ interface AdminMediaLibraryProps {
   onClosePicker?: () => void;
 }
 
-const FOLDERS = ['همه', 'projects', 'hero', 'banners', 'blog', 'software', 'studio', 'general'];
+const FOLDERS = ['همه', 'projects', 'materials', 'hero', 'banners', 'blog', 'software', 'studio', 'general'];
 
 export const AdminMediaLibrary: React.FC<AdminMediaLibraryProps> = ({
   onToast,

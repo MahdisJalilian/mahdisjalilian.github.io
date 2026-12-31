@@ -250,9 +250,9 @@ test('8.1 — CMS seed and backfill use ignoreDuplicates: true and never overwri
   assert.equal(bfIgnore.length, bfUpserts.length, 'Every backfill upsert must pass ignoreDuplicates: true');
 });
 
-test('8.2 — CmsContext checks all core collections for isCloudSeeded, backfills empty tables, and uses cache v5', () => {
+test('8.2 — CmsContext checks all core collections for isCloudSeeded, backfills empty tables, and uses cache v6', () => {
   const cms = read('src/context/CmsContext.tsx');
-  assert.match(cms, /CACHE_KEY\s*=\s*'mahdis_jalilian_cms_cache_v5'/);
+  assert.match(cms, /CACHE_KEY\s*=\s*'mahdis_jalilian_cms_cache_v6'/);
   assert.match(
     cms,
     /const allSeeded\s*=\s*Boolean\(res\.settings\)\s*&&\s*res\.pages\.length\s*>\s*0\s*&&\s*res\.projects\.length\s*>\s*0\s*&&\s*res\.categories\.length\s*>\s*0\s*&&\s*res\.posts\.length\s*>\s*0\s*&&\s*res\.media\.length\s*>\s*0/
@@ -262,5 +262,33 @@ test('8.2 — CmsContext checks all core collections for isCloudSeeded, backfill
       cms.includes(`backfillCmsCollection('${kind}', siblings, actor)`),
       `CmsContext missing non-destructive sibling backfill for ${kind}`
     );
+  }
+});
+
+test('8.3 — Material textures editor supports image + materialType text in both Admin project editor & palette manager', () => {
+  const editor = read('src/components/admin/ProjectPaletteMaterialEditor.tsx');
+  const projAdmin = read('src/components/admin/AdminProjectsEditor.tsx');
+  const palAdmin = read('src/components/admin/AdminPalettesManager.tsx');
+  const detail = read('src/pages/ProjectDetailPage.tsx');
+  const projects = read('src/data/projects.ts');
+
+  assert.match(editor, /materialType/);
+  assert.match(editor, /convertFileToWebp/);
+  assert.match(projAdmin, /ProjectPaletteMaterialEditor/);
+  assert.match(palAdmin, /ProjectPaletteMaterialEditor/);
+  assert.match(detail, /m\.materialType/);
+  assert.match(detail, /m\.image/);
+  assert.match(detail, /materialLightboxItems/);
+
+  for (const file of [
+    'mdf-pakchoob-9956.webp',
+    'mdf-white-pakchoob.webp',
+    'tile-patterned-backsplash.webp',
+    'tile-brick-pattern.webp',
+    'countertop-white-gloss.webp',
+    'floor-ceramic.webp',
+  ]) {
+    assert.ok(exists(path.join('public/my-projects/real-03/materials', file)), `Missing texture: ${file}`);
+    assert.ok(projects.includes(`my-projects/real-03/materials/${file}`), `projects.ts missing texture ref: ${file}`);
   }
 });

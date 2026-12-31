@@ -19,6 +19,7 @@ import type { CmsProject, GalleryLayout, ProjectStatus } from '../../types/cms';
 import { resolveSafeImage } from '../../utils/resolveImage';
 import { sanitizeSlug } from '../../utils/sanitizeHtml';
 import { AdminMediaLibrary } from './AdminMediaLibrary';
+import { ProjectPaletteMaterialEditor } from './ProjectPaletteMaterialEditor';
 import { ConfirmDialog } from '../ConfirmDialog';
 
 interface AdminProjectsEditorProps {
@@ -450,6 +451,15 @@ export const AdminProjectsEditor: React.FC<AdminProjectsEditorProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Color Palette & Material/Texture Editor (Unified inside Add/Edit Project) */}
+        <ProjectPaletteMaterialEditor
+          palette={editing.palette || []}
+          materialBoard={editing.materialBoard || []}
+          onChangePalette={(next) => setEditing({ ...editing, palette: next })}
+          onChangeMaterials={(next) => setEditing({ ...editing, materialBoard: next })}
+          onToast={onToast}
+        />
 
         {pickerTarget && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">

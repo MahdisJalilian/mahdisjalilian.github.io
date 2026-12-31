@@ -44,6 +44,7 @@ export const ProjectDetailPage: React.FC = () => {
   });
 
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [materialLightboxIdx, setMaterialLightboxIdx] = useState<number | null>(null);
 
   if (!rawProject || !rawPrev || !rawNext) {
     return (
@@ -68,6 +69,7 @@ export const ProjectDetailPage: React.FC = () => {
   };
   const prevProject = { ...rawPrev, areaSqm: rawPrev.areaText };
   const nextProject = { ...rawNext, areaSqm: rawNext.areaText };
+  const materialLightboxItems = (project.materialBoard || []).filter((m) => Boolean(m.image));
 
   return (
     <div className="min-h-screen bg-charcoal text-ivory">
@@ -298,32 +300,67 @@ export const ProjectDetailPage: React.FC = () => {
 
               <h3 className="mb-4 flex items-center gap-2 text-base font-extrabold text-charcoal">
                 <Layers className="h-4 w-4 text-gold-dark" />
-                متریال‌بورد پروژه
+                متریال و تکسچرهای پروژه
               </h3>
               <div className="space-y-3">
-                {project.materialBoard.map((m) => (
-                  <div
-                    key={m.name}
-                    className="flex items-center gap-3.5 rounded-lg border border-charcoal/10 bg-white p-3"
-                  >
+                {project.materialBoard.map((m, mIdx) => {
+                  const matImgIdx = m.image
+                    ? materialLightboxItems.findIndex((item) => item.image === m.image && item.name === m.name)
+                    : -1;
+                  const metaLabel = (m.materialType || '').trim() || (m.hex || '').trim();
+                  const showAsText = Boolean((m.materialType || '').trim());
+
+                  return (
                     <div
-                      className="h-12 w-12 shrink-0 rounded-md border border-charcoal/15 shadow-inner"
-                      style={{ backgroundColor: m.hex }}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-xs font-bold text-charcoal">{m.name}</span>
-                        <span dir="ltr" className="font-mono text-[10px] text-taupe">
-                          {m.hex}
-                        </span>
+                      key={`${m.name}-${mIdx}`}
+                      className="flex items-center gap-3.5 rounded-lg border border-charcoal/10 bg-white p-3 transition hover:border-gold/50"
+                    >
+                      {m.image ? (
+                        <button
+                          type="button"
+                          onClick={() => matImgIdx >= 0 && setMaterialLightboxIdx(matImgIdx)}
+                          title={`بزرگ‌نمایی تکسچر ${m.name}`}
+                          className="group relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-charcoal/15 bg-ivory shadow-inner focus:outline-none focus:ring-2 focus:ring-gold"
+                        >
+                          <img
+                            src={resolveSafeImage(m.image)}
+                            alt={m.name}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                          />
+                          <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 text-white opacity-0 transition group-hover:bg-black/30 group-hover:opacity-100">
+                            <Maximize2 className="h-3.5 w-3.5" />
+                          </span>
+                        </button>
+                      ) : (
+                        <div
+                          className="h-12 w-12 shrink-0 rounded-md border border-charcoal/15 shadow-inner"
+                          style={{ backgroundColor: m.hex || '#D4C9BC' }}
+                        />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span className="truncate text-xs font-bold text-charcoal">{m.name}</span>
+                          {metaLabel &&
+                            (showAsText ? (
+                              <span className="rounded-full border border-gold/30 bg-ivory px-2 py-0.5 text-[10px] font-semibold text-gold-dark">
+                                {metaLabel}
+                              </span>
+                            ) : (
+                              <span dir="ltr" className="font-mono text-[10px] text-taupe">
+                                {metaLabel}
+                              </span>
+                            ))}
+                        </div>
+                        <div className="mt-0.5 text-[11px] font-medium text-gold-dark">
+                          {m.category}
+                          {m.finish ? ` · ${m.finish}` : ''}
+                        </div>
+                        {m.note && <div className="text-[10px] text-charcoal/65">{m.note}</div>}
                       </div>
-                      <div className="text-[11px] font-medium text-gold-dark">
-                        {m.category} · {m.finish}
-                      </div>
-                      <div className="text-[10px] text-charcoal/65">{m.note}</div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
@@ -422,6 +459,18 @@ export const ProjectDetailPage: React.FC = () => {
           }))}
           initialIndex={lightboxIdx}
           onClose={() => setLightboxIdx(null)}
+        />
+      )}
+
+      {materialLightboxIdx !== null && materialLightboxItems.length > 0 && (
+        <ImageLightbox
+          images={materialLightboxItems.map((m) => ({
+            src: resolveSafeImage(m.image || ''),
+            title: m.name,
+            subtitle: [m.materialType, m.category, m.finish].filter(Boolean).join(' · '),
+          }))}
+          initialIndex={materialLightboxIdx}
+          onClose={() => setMaterialLightboxIdx(null)}
         />
       )}
     </div>

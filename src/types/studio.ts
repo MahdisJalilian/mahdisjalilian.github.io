@@ -37,9 +37,13 @@ export interface ColorSwatch {
 
 export interface MaterialItem {
   name: string;
-  category: 'کف' | 'دیوار' | 'کابینت و چوب' | 'سنگ' | 'پارچه و مبلمان' | 'نورپردازی و فلز';
+  category: 'کف' | 'دیوار' | 'کابینت و چوب' | 'سنگ' | 'پارچه و مبلمان' | 'نورپردازی و فلز' | (string & {});
   finish: string;
-  hex: string;
+  hex?: string;
+  /** Editable material type/code text displayed instead of HEX when provided */
+  materialType?: string;
+  /** Optional real texture swatch image URL (WebP) */
+  image?: string;
   note: string;
 }
 
